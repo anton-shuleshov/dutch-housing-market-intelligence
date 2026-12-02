@@ -25,3 +25,13 @@ Zie build_result.txt voor checksums en R-versies.
 
 ## Publicatie
 De drie HTML-documenten zijn ongewijzigd overgenomen uit de bevestigde V9.3-build. De historische buildchecksums betreffen de volledige examenmap; de publieke selectie laat enkele externe originele documenten weg. Zie DATA_PROVENANCE.md.
+
+## Redactionele webpublicatie — 2 december 2026
+
+De publieke atlas en het onderzoeksnotitieboek zijn na de bevestigde R-build
+redactioneel aangepast: tussentijdse versienamen en verouderde buildtekst zijn
+verwijderd. Ook de bijbehorende RMarkdown-bronnen en het atlassjabloon zijn
+aangepast. Er is geen nieuwe R-build uitgevoerd voor deze tekstwijzigingen.
+De oorspronkelijke buildchecksums in build_result.txt, build_inputs.csv en
+build_outputs.csv horen bij commit 21e0a4253b918482bbbb859656ae36706a92426c
+en zijn historische bewijzen, geen checksums van de huidige webpublicatie.
