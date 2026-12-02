@@ -4,7 +4,7 @@ A version-controlled starter model for Power BI Desktop, using the validated 201
 
 ## Load the data
 
-Run `python3 scripts/11_powerbi_export.py` from the repository root. Import the three generated CSV files in `powerbi/data/` (UTF-8, comma delimiter, decimal point). Alternatively use the Power Query source definitions in `queries.pq` to connect directly to the public baseline. Name the tables FactHousing, DimRegion and DimYear.
+Import the three committed CSV files in `powerbi/data/` (UTF-8, comma delimiter, decimal point). To regenerate the files, run `python3 scripts/11_powerbi_export.py` from the repository root. Alternatively use the Power Query source definitions in `queries.pq` to connect directly to the public baseline. Name the tables FactHousing, DimRegion and DimYear.
 
 Relationships (one-to-many, single direction):
 
