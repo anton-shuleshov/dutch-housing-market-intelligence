@@ -4,7 +4,7 @@ A version-controlled starter model for Power BI Desktop, using the validated 201
 
 ## Open the editable project starter
 
-The automated quality workflow generates a native PBIP project starter with a three-table model, ten measures and three report pages. Download the housing-data-quality artifact from [Actions](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/workflows/data-quality.yml), extract it, and open powerbi/Housing/Housing.pbip in Power BI Desktop for Windows. Alternatively run `python3 scripts/12_build_powerbi.py` from the repository root. The generated import queries use the public CSV files. Select one region and one year for cards, one region for trends, and one year plus Municipality for the regional comparison. Confirm all visuals and refresh in Desktop before publication.
+The automated quality workflow generates a native PBIP project starter with a three-table model, ten measures and three report pages. Download the housing-data-quality artifact from [Actions](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/workflows/data-quality.yml), extract it, and open `powerbi/Housing/Housing.pbip` in Power BI Desktop for Windows. Alternatively run `python3 scripts/12_build_powerbi.py` from the repository root. The generated import queries use the public CSV files. Select one region and one year for cards, one region for trends, and one year plus Municipality for the regional comparison. Confirm all visuals and refresh in Desktop before publication.
 
 ## Load the data manually
 
@@ -21,11 +21,13 @@ Set Year to whole number; RegionCode and RegionName to text; other numeric field
 
 Create the measures in `measures.dax` individually. The measures deliberately return blank when multiple regions or years would create a misleading aggregation.
 
-Page 1 — Market overview: Region slicer (single selection, default Noord-Holland), Year slicer (single selection, default 2025), cards for sale price, median household income, price/income and permits per 1,000 households. Trend chart by DimYear[Year]; disable interaction from the year slicer for the trend.
+The generated starter includes these pages (select slicers explicitly after opening):
 
-Page 2 — Municipal comparison: filter DimRegion[RegionType] to Municipality; year slicer (single selection); ranked bar chart by DimRegion[RegionName] and price/income; matrix with price, income, permits and model burden. No regional totals in the matrix.
+- **Market overview:** region and year slicers; six cards for sale price, income, price/income, permits per 1,000 households, mortgage burden and rate sensitivity.
+- **Historical trends:** region slicer; price and income trends and the regional/national price-to-income comparison.
+- **Regional comparison:** year and region-type slicers; price-to-income and permits-per-1,000-households charts by region. Choose Municipality for municipal comparisons.
 
-Page 3 — Financing: region/year slicers; mortgage burden at the 3.41% baseline, rate sensitivity to 5%, permits and the associated definitions. Values represent scenarios, not lending decisions.
+The generator creates a structural report definition, not an already rendered Power BI report. The optional theme and any additional formatting should be applied and saved in Desktop after confirming the visuals.
 
 Use the supplied `theme.json` through View → Themes → Browse for themes.
 
