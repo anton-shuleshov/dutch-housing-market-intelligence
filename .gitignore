@@ -14,3 +14,8 @@ onderzoek_files/
 data/raw/**/*.pdf
 data/raw/**/*.xlsx
 *_candidate.html
+
+# Local ingestion outputs and Power BI Desktop cache
+refresh_candidate*/
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
