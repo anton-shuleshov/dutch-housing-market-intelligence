@@ -6,4 +6,4 @@
 4. Rebuild the RMarkdown reports; inspect charts, code folding, navigation and source links. Run `python3 scripts/09_build_explorer.py` after updating the panel.
 5. Update README findings, coverage dates, source manifests, website summary and CHANGELOG. Commit and push after reviewing `git status` and `git diff`.
 
-GitHub Pages is a static website. Interactive filters work in the browser, but the upstream datasets are not updated automatically. There is deliberately no unverified automatic source-refresh job. Do not publish private materials or third-party documents without permission. Original build manifests are historical; regenerate them after a verified new build rather than editing old hashes.
+GitHub Pages is a static website. Interactive filters work in the browser, but the upstream datasets are not updated automatically. A scheduled CBS ingestion job now produces review candidates without overwriting published reports. See [data operations](DATA_OPERATIONS.md). Do not publish private materials or third-party documents without permission. Original build manifests are historical; regenerate them after a verified new build rather than editing old hashes.
