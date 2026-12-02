@@ -1,18 +1,18 @@
 // Create each measure separately in FactHousing.
 // SelectedValue prevents misleading sums across nested geographic totals.
-Sale Price EUR = SELECTEDVALUE(FactHousing[SalePriceEUR])
+Sale Price EUR = IF(HASONEVALUE(FactHousing[RegionCode]) && HASONEVALUE(FactHousing[Year]), SELECTEDVALUE(FactHousing[SalePriceEUR]))
 
-Median Household Income EUR = SELECTEDVALUE(FactHousing[IncomeEUR])
+Median Household Income EUR = IF(HASONEVALUE(FactHousing[RegionCode]) && HASONEVALUE(FactHousing[Year]), SELECTEDVALUE(FactHousing[IncomeEUR]))
 
 Price to Income = DIVIDE([Sale Price EUR], [Median Household Income EUR])
 
-Annual Permits = SELECTEDVALUE(FactHousing[AnnualPermits])
+Annual Permits = IF(HASONEVALUE(FactHousing[RegionCode]) && HASONEVALUE(FactHousing[Year]), SELECTEDVALUE(FactHousing[AnnualPermits]))
 
-Permits per 1000 Households = SELECTEDVALUE(FactHousing[PermitsPer1000Households])
+Permits per 1000 Households = IF(HASONEVALUE(FactHousing[RegionCode]) && HASONEVALUE(FactHousing[Year]), SELECTEDVALUE(FactHousing[PermitsPer1000Households]))
 
-Mortgage Burden % = DIVIDE(SELECTEDVALUE(FactHousing[MortgageBurdenPct]),100)
+Mortgage Burden % = IF(HASONEVALUE(FactHousing[RegionCode]) && HASONEVALUE(FactHousing[Year]), DIVIDE(SELECTEDVALUE(FactHousing[MortgageBurdenPct]),100))
 
-Rate Sensitivity PP = SELECTEDVALUE(FactHousing[RateSensitivityPP])
+Rate Sensitivity PP = IF(HASONEVALUE(FactHousing[RegionCode]) && HASONEVALUE(FactHousing[Year]), SELECTEDVALUE(FactHousing[RateSensitivityPP]))
 
 National Price to Income =
 CALCULATE([Price to Income], REMOVEFILTERS(DimRegion), DimRegion[RegionCode] = "NL01")
