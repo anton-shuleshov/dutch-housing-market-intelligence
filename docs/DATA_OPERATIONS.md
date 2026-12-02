@@ -25,4 +25,4 @@ Open the run in Actions, inspect its summary and download the cbs-candidate arti
 
 ## BI model
 
-See [Power BI](../powerbi/README.md) for the normalized star schema, Power Query, DAX measures, theme and validation instructions. The browser explorer is live interactive; the native Power BI report requires Desktop authoring and verification on Windows.
+See [Power BI](../powerbi/README.md) for the normalized star schema, Power Query, DAX measures, theme, generated PBIP starter and validation instructions. The browser explorer is live interactive; the native Power BI report requires Desktop rendering and verification on Windows.
