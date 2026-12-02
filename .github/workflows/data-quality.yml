@@ -23,6 +23,8 @@ jobs:
         run: python scripts/07_verify_raw_cbs.py
       - name: Generate Power BI tables and validate keys
         run: python scripts/11_powerbi_export.py
+      - name: Generate editable Power BI project
+        run: python scripts/12_build_powerbi.py
       - name: Test ingestion without network
         run: python -m unittest discover -s tests -v
       - name: Upload audit and Power BI tables
@@ -32,4 +34,5 @@ jobs:
           path: |
             docs/controle_resultaten.csv
             powerbi/data/
+            powerbi/Housing/
           if-no-files-found: error
