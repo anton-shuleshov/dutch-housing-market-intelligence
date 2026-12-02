@@ -1,68 +1,92 @@
-# Dutch Housing Market Intelligence | Noord-Holland
+# Dutch Housing Market Intelligence
 
-**Anton Shuleshov · Data & Business Analytics** · Research snapshot: **2 December 2026** · V9.3 analytical baseline
+**Housing affordability, rental access and supply in Noord-Holland**  
+Anton Shuleshov · Data & Business Analytics · Research snapshot: **2 December 2026**
 
-[**Open the project website**](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/) · [Interactive atlas](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/atlas.html) · [Analytical report (NL)](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/product.html) · [Research notebook](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/onderzoek.html) · [Municipality & financing lab](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/explorer.html)
+[**Explore the website**](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/) · [Interactive atlas](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/atlas.html) · [Municipality & financing lab](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/explorer.html) · [Analytical report (NL)](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/product.html) · [Research notebook](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/onderzoek.html)
 
-## Business question
-How accessible are owner-occupied homes, private rentals and social housing in Noord-Holland across municipalities and household types? How does housing supply relate to changes in prices and incomes?
+![Average transaction prices in Noord-Holland and the Netherlands, 2015–2025](assets/housing-trend.svg)
 
-| Coverage | Scope |
-|---|---|
-| Municipal panel | 44 municipalities, province and national benchmark; 506 region-year records, 2015–2025 |
-| Market update | Separate 2026 indicators; private rental Q3 2026 |
-| Analytical outputs | 8 charts and 2 tables in the main report; 36 charts and 20 tables in the multilingual atlas |
-| Technology | R, R Markdown, dplyr, ggplot2, SQL/SQLite, Python, HTML/CSS/JavaScript |
+## Executive summary
 
-## Findings at a glance
-- Average transaction price in Noord-Holland: €570,463 in 2025, compared with €273,911 in 2015.
-- Price-to-median-disposable-household-income ratio: approximately 11.6 in Noord-Holland versus 9.7 nationally in 2025.
-- Private rental asking-market indicator: €25.44/m² in Noord-Holland, Q3 2026 (Pararius).
-- Woonservice published success rate: 5.8% in 2025 versus 8.4% in 2021; coverage changed in 2023.
+How accessible are owner-occupied homes, private rentals and social housing in Noord-Holland, and how do affordability indicators vary by municipality and household type?
 
-These are descriptive indicators, not causal findings or mortgage approval estimates. Historical municipal boundaries are not harmonized; provisional income figures may be revised. Separate market segments are not directly interchangeable.
+| Indicator | Result | Observation period |
+| --- | ---: | --- |
+| Average transaction price, Noord-Holland | €570,463 | 2025 |
+| Nominal price growth since 2015 | +108.3% | 2015–2025 |
+| Price / median disposable household income | 11.6× (NL: 9.7×) | 2025 |
+| Private rental market indicator | €25.44/m² | Q3 2026 |
+| Woonservice regional success rate | 5.8% (2021: 8.4%) | 2025 |
 
-## Explore the project
-| Component | Purpose |
-|---|---|
-| [`index.html`](index.html) | Website landing page and navigation |
-| [`explorer.html`](explorer.html) | Compare municipal trends and model financing sensitivity with interactive controls |
-| [`product.Rmd`](product.Rmd) / [`product.html`](product.html) | Dutch analytical report, with inspectable R code |
-| [`atlas.Rmd`](atlas.Rmd) / [`atlas.html`](atlas.html) | Extended interactive atlas with multilingual presentation |
-| [`onderzoek.Rmd`](onderzoek.Rmd) / [`onderzoek.html`](onderzoek.html) | Research methodology, validation and exploratory analysis |
-| [`data/processed/`](data/processed/) | Analysis-ready datasets |
-| [`data/source_extracts/`](data/source_extracts/) | Frozen source selections and aggregate transcriptions |
-| [`data/raw/`](data/raw/) | Redistributable original CBS snapshots and supporting statistical/geographic inputs |
-| [`scripts/`](scripts/) · [`sql/`](sql/) | Reproducible calculations, tests and SQL model |
-| [`docs/`](docs/) | Source registry, methodology and audit records |
-| [`archive/v3_1/`](archive/v3_1/) | Historical R code used by the atlas |
+Average purchase prices rose faster than median disposable household income. Access to housing varies substantially by location and household type. Regional social housing indicators and private rental prices provide additional context, while building permits indicate potential supply rather than completed homes.
+
+## Interactive research
+
+| Explore online | What you can do |
+| --- | --- |
+| [Housing atlas](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/atlas.html) | Explore 36 figures, 20 tables, regional rankings, scenarios and multilingual content |
+| [Municipality & financing lab](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/explorer.html) | Compare two regions, inspect historical trends and test financing assumptions |
+| [Analytical report](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/product.html) | Read the Dutch business analysis with eight focused charts, two tables and expandable R code |
+| [Research notebook](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/onderzoek.html) | Inspect the methodology, data preparation, SQL checks, limitations and exploratory analysis |
+
+## Data and analytical approach
+
+- **Coverage:** 44 municipalities (2025 reference geography), the province and national benchmark; 506 region-year records for 2015–2025. Separate market updates cover 2026; scenarios and external forecasts extend to 2050.
+- **Workflow:** source snapshots → schema and key validation → R/dplyr transformations → SQLite cross-checks → R Markdown reports → browser-based visualisation and scenario analysis.
+- **Tools:** R, dplyr, tidyr, ggplot2, SQL/SQLite, Python, HTML, CSS and JavaScript.
+- **Outputs:** reproducible analytical reports, an interactive atlas, a financing simulator and downloadable datasets.
+
+| Source | Application |
+| --- | --- |
+| [CBS StatLine 83625NED](https://www.cbs.nl/nl-nl/cijfers/detail/83625NED) | Housing transaction prices |
+| [CBS StatLine 86380NED](https://www.cbs.nl/nl-nl/cijfers/detail/86380NED) | Household incomes |
+| [CBS StatLine 83671NED](https://www.cbs.nl/nl-nl/cijfers/detail/83671NED) | Residential building permits |
+| [Woonservice, SVNK and related sources](docs/bronnen.csv) | Regional social housing allocation |
+| [Pararius](https://www.pararius.nl/nieuws) | Private rental market |
+| [ECB](https://data.ecb.europa.eu/) | Mortgage rate reference |
+| [Complete source registry](data/sources/source_register.csv) · [Extended registry](data/sources/extended_source_register.csv) | Source dates, definitions and additional inputs |
+
+[Download the municipal panel (CSV)](data/processed/v8_embedded_municipal_panel.csv) · [Data provenance and rights](docs/DATA_PROVENANCE.md) · [Methodology](docs/methodiek.md)
+
+## Repository structure
+
+| Location | Purpose |
+| --- | --- |
+| [data/raw/](data/raw/) | Redistributable original CBS snapshots and supporting inputs |
+| [data/processed/](data/processed/) | Analysis-ready datasets |
+| [data/source_extracts/](data/source_extracts/) | Frozen source selections and aggregate transcriptions |
+| [product.Rmd](product.Rmd) · [atlas.Rmd](atlas.Rmd) · [onderzoek.Rmd](onderzoek.Rmd) | Report source files |
+| [scripts/](scripts/) · [sql/](sql/) | Analytical code, validation and database model |
+| [docs/](docs/) | Methodology, source registry and historical audit evidence |
+| [assets/](assets/) · [index.html](index.html) | Website, styles and interactive explorer |
 
 ## Reproduce the analysis
-Open `Noord-Holland.Rproj` in RStudio from the repository root, then run:
+
+Open `Noord-Holland.Rproj` in RStudio from the repository root, install the required packages and render the reports:
 
 ```r
 source("scripts/00_install_packages.R")
 source("scripts/02_build_reports.R")
 ```
 
-The three reports were built successfully on 2 December 2026 using R 4.6.1; see [`docs/build_result.txt`](docs/build_result.txt) for the original build evidence. Public packaging does not change those HTML reports. New builds require the R packages and Pandoc listed by the installation script. The reports use local analysis inputs, not live API calls. The original academic ZIP is separate and unchanged.
+The analytical baseline was successfully built using R 4.6.1 and Pandoc on 2 December 2026. See the [original build record](docs/build_result.txt). The public website uses the same analytical data; presentation-only edits are documented separately. A fresh build of the public copy should be verified before releasing new report outputs.
 
-Optional independent data tests:
+Independent numerical checks and explorer regeneration:
 
 ```bash
 python3 -m pip install -r requirements.txt
 python3 scripts/03_validate.py
 python3 scripts/07_verify_raw_cbs.py
-```
-
-To regenerate the standalone explorer data after a deliberate update to the frozen panel:
-
-```bash
 python3 scripts/09_build_explorer.py
 ```
 
-## Data provenance and reuse
-Start with [`docs/bronnen.csv`](docs/bronnen.csv), [`data/sources/source_register.csv`](data/sources/source_register.csv), [`data/sources/extended_source_register.csv`](data/sources/extended_source_register.csv) and [`docs/DATA_PROVENANCE.md`](docs/DATA_PROVENANCE.md). Original third-party PDF reports and the dVi workbook are not redistributed without confirmed permission. Their source links, available aggregate extracts and historical file hashes are retained. Historical exam manifests refer to the private full snapshot. CBS open-data attribution: Statistics Netherlands (CBS), CC BY 4.0 unless otherwise stated. ECB and other sources retain their respective terms. No blanket licence is asserted for third-party content.
+## Interpretation and limitations
 
-## Project maintenance
-The data are a dated research snapshot, not an automatically refreshed live feed. GitHub Pages serves interactive HTML; a new commit can update the website. Future releases should preserve the current baseline, document source dates and definitions, rerun validation and rebuild reports before publishing. See [`CHANGELOG.md`](CHANGELOG.md) and [`docs/UPDATE_GUIDE.md`](docs/UPDATE_GUIDE.md).
+Prices are nominal transaction averages, not a constant-quality price index. The price-to-income ratio combines an average sale price with median disposable household income; it is not a mortgage approval test. Some 2025 income figures are provisional. Historical municipal boundaries are not harmonised. Social housing coverage differs by allocation system and changed for Woonservice in 2023. Permits are not completions, and scenarios are not observations or validated forecasts.
+
+Original third-party reports and a workbook are not redistributed without confirmed permission. Their source links, available aggregate extracts and historical file hashes are retained. CBS open-data attribution and other source terms are documented in [data provenance](docs/DATA_PROVENANCE.md). Not every manually transcribed table has been independently verified.
+
+## Maintenance
+
+This is an interactive website backed by a dated research snapshot, **not an automatically refreshed data feed**. See the [update guide](docs/UPDATE_GUIDE.md) and [change history](CHANGELOG.md) for controlled updates, validation and publication.
