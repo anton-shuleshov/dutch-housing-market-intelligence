@@ -95,7 +95,7 @@ python3 scripts/09_build_explorer.py
 
 - **Continuous validation:** baseline calculations, raw CBS reconciliation, ingestion tests and BI exports run automatically after changes.
 - **Scheduled ingestion:** the three core municipal CBS sources are queried weekly and on demand. New observations and revisions are published as a review candidate in Actions artifacts, not silently merged into historical reports.
-- **Power BI:** [star schema, prepared CSV files, Power Query, DAX measures and dashboard layout](powerbi/README.md). Native report authoring and validation in Power BI Desktop are still required.
+- **Power BI:** [star schema, prepared CSV files, Power Query, DAX measures and dashboard layout](powerbi/README.md). The quality workflow also generates an editable three-page PBIP starter. Native rendering and refresh validation in Power BI Desktop are still required.
 - [Data operations and release procedure](docs/DATA_OPERATIONS.md).
 
 ## Interpretation and limitations
