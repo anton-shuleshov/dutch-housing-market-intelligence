@@ -1568,8 +1568,7 @@ border-radius: 0px;
 
 <h1 class="title toc-ignore">Onderzoek — Noord-Holland Housing
 Intelligence</h1>
-<h3 class="subtitle">Datavoorbereiding, SQL, validatie en analyse |
-V9.3</h3>
+<h3 class="subtitle">Datavoorbereiding, SQL, validatie en analyse</h3>
 <h4 class="author">Anton Shuleshov</h4>
 
 </div>
@@ -2300,26 +2299,19 @@ seksuele oriëntatie. Ontbrekende gegevens blijven onbekend. Historische
 herindelingen zijn niet geharmoniseerd. Bronextracten zijn onderscheiden
 van afgeleide indicatoren. Het hoofdrapport <code>product.Rmd</code>
 toont de kernanalyses als controleerbare R-chunks. De aanvullende
-<code>atlas.Rmd</code> bewaart de volledige interactieve
-V9.2-presentatie met 36 figuren en 20 tabellen. De 506 regio-jaarrecords
+<code>atlas.Rmd</code> bewaart de volledige interactieve presentatie met 36 figuren en 20 tabellen. De 506 regio-jaarrecords
 worden uit CBS-extracten opnieuw berekend. Handmatig getranscribeerde
 PDF-tabellen blijven broninputs; ze worden niet voorgesteld als
 automatische extracties. Zie <code>docs/methodiek.md</code> en
 <code>docs/bronnen.csv</code> voor definities, bronverwijzingen en
 beperkingen.</p>
 <div id="uitgeprobeerde-aanpak-en-keuze-voor-het-eindrapport" class="section level2" number="8.1">
-<h2><span class="header-section-number">8.1</span> Uitgeprobeerde aanpak
-en keuze voor het eindrapport</h2>
-<p>De uitgebreide interactieve presentatie was de eerste uitwerking.
-Voor de beoordeling is gekozen voor een afzonderlijk, beknopt
-RMarkdown-hoofdrapport: het laat de joins, indicatoren, grafieken en
+<h2><span class="header-section-number">8.1</span> Analytische aanpak en rapportagestructuur</h2>
+<p>Naast de uitgebreide interactieve atlas is er een beknopt RMarkdown-hoofdrapport: het laat de joins, indicatoren, grafieken en
 interpretatie direct zien. Ontbrekende historische waarden, het verschil
 tussen vergunning en oplevering, verschillende regionale verhuursystemen
 en ongelijksoortige huishoudgroepen beperken de vergelijkbaarheid.
-Daarom worden geen causale of individuele conclusies getrokken. De
-officiële Moodle-rubric (100 punten) is verwerkt in de inleverchecklist.
-Een aparte AI-verklaring is niet in de aangeleverde modulecriteria
-opgenomen; eventuele algemene opleidingsregels blijven gelden.</p>
+Daarom worden geen causale of individuele conclusies getrokken. De ontwikkeling en documentatie zijn ondersteund door AI-tools. De brongegevens, rekenstappen, validatie en beperkingen zijn vastgelegd voor controle.</p>
 <pre class="r"><code>read.csv(&quot;docs/figurenregister.csv&quot;, check.names = FALSE) |&gt;
   select(nummer, grafiek, broncode) |&gt;
   knitr::kable()</code></pre>
