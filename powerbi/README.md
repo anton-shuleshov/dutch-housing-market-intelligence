@@ -4,7 +4,7 @@ A version-controlled starter model for Power BI Desktop, using the validated 201
 
 ## Open the editable project starter
 
-The automated quality workflow generates a native PBIP project starter with a three-table model, ten measures and three report pages. Download the housing-data-quality artifact from [Actions](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/workflows/data-quality.yml), extract it, and open Housing/Housing.pbip in Power BI Desktop for Windows. Alternatively run `python3 scripts/12_build_powerbi.py` from the repository root. The generated import queries use the public CSV files. Select one region and one year for cards, one region for trends, and one year plus Municipality for the regional comparison. Confirm all visuals and refresh in Desktop before publication.
+The automated quality workflow generates a native PBIP project starter with a three-table model, ten measures and three report pages. Download the housing-data-quality artifact from [Actions](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/workflows/data-quality.yml), extract it, and open powerbi/Housing/Housing.pbip in Power BI Desktop for Windows. Alternatively run `python3 scripts/12_build_powerbi.py` from the repository root. The generated import queries use the public CSV files. Select one region and one year for cards, one region for trends, and one year plus Municipality for the regional comparison. Confirm all visuals and refresh in Desktop before publication.
 
 ## Load the data manually
 
