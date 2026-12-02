@@ -1,0 +1,13 @@
+{
+  "name": "Housing Intelligence",
+  "dataColors": [
+    "#245D83",
+    "#167C80",
+    "#B07621",
+    "#7F93A5",
+    "#A94442"
+  ],
+  "background": "#F5F8F8",
+  "foreground": "#172E3B",
+  "tableAccent": "#167C80"
+}
