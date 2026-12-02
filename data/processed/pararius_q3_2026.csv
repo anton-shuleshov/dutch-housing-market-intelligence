@@ -1,0 +1,69 @@
+metric,category,period,value,unit,pdf_page,note
+monthly_rent,Nederland,2025Q3,1869,EUR/month,10,
+monthly_rent,Nederland,2026Q3,1914,EUR/month,10,
+new_listings,Nederland,2025Q3,15515,dwellings,4,
+new_listings,Nederland,2026Q3,13517,dwellings,4,
+responses,Nederland,2025Q3,40,responses/listing,6,
+responses,Nederland,2026Q3,23,responses/listing,6,
+area,Nederland,2025Q3,99,m2,10,
+area,Nederland,2026Q3,96,m2,10,
+days_online,Nederland,2025Q3,18,days,8,
+days_online,Nederland,2026Q3,21,days,8,
+tightness,Nederland,2025Q3,0.4,index,9,
+tightness,Nederland,2026Q3,0.99,index,9,
+former_rental_share,Nederland,2025Q3,5.9,percent,12,2026 uitponding: juli-augustus; voorlopig
+former_rental_share,Nederland,2026Q3,5.4,percent,12,2026 uitponding: juli-augustus; voorlopig
+lettings,Nederland,2026Q3,15102,dwellings,4,
+supply_share,Tot € 1.500,2026Q3,20.1,percent,7,Afgeronde aandelen; vrije sector vanaf liberalisatiegrens
+response_share,Tot € 1.500,2026Q3,35.2,percent,7,Afgeronde aandelen; geen individuele kans
+lettings_segment,Tot € 1.500,2026Q3,3037,dwellings,5,
+supply_share,€ 1.500–2.000,2026Q3,36,percent,7,Afgeronde aandelen; vrije sector vanaf liberalisatiegrens
+response_share,€ 1.500–2.000,2026Q3,40.5,percent,7,Afgeronde aandelen; geen individuele kans
+lettings_segment,€ 1.500–2.000,2026Q3,5432,dwellings,5,
+supply_share,Boven € 2.000,2026Q3,43.9,percent,7,Afgeronde aandelen; vrije sector vanaf liberalisatiegrens
+response_share,Boven € 2.000,2026Q3,24.4,percent,7,Afgeronde aandelen; geen individuele kans
+lettings_segment,Boven € 2.000,2026Q3,6633,dwellings,5,
+rent_type,Appartement,2025Q3,21.45,EUR/m2/month,15,
+rent_type,Appartement,2026Q3,22.61,EUR/m2/month,15,
+rent_type,Eengezinswoning,2025Q3,16.46,EUR/m2/month,15,
+rent_type,Eengezinswoning,2026Q3,16.7,EUR/m2/month,15,
+rent_area,Nederland,2026Q3,20.92,EUR/m2/month,15,"Geografisch niveau: land, stad of provincie"
+rent_area,Amsterdam,2026Q3,28.56,EUR/m2/month,17,"Geografisch niveau: land, stad of provincie"
+rent_area,Amstelveen,2026Q3,24.72,EUR/m2/month,17,"Geografisch niveau: land, stad of provincie"
+rent_area,Haarlem,2026Q3,24.34,EUR/m2/month,17,"Geografisch niveau: land, stad of provincie"
+rent_area,Zwolle,2026Q3,14.32,EUR/m2/month,17,"Geografisch niveau: land, stad of provincie"
+rent_area,Leeuwarden,2026Q3,14.33,EUR/m2/month,17,"Geografisch niveau: land, stad of provincie"
+rent_area,Helmond,2026Q3,15.31,EUR/m2/month,17,"Geografisch niveau: land, stad of provincie"
+rent_area,Rotterdam,2026Q3,22.92,EUR/m2/month,17,"Geografisch niveau: land, stad of provincie"
+rent_area,Den Haag,2026Q3,22.95,EUR/m2/month,17,"Geografisch niveau: land, stad of provincie"
+rent_area,Utrecht (stad),2026Q3,22.87,EUR/m2/month,17,"Geografisch niveau: land, stad of provincie"
+rent_area,Eindhoven,2026Q3,19.61,EUR/m2/month,17,"Geografisch niveau: land, stad of provincie"
+rent_area,Noord-Holland,2026Q3,25.44,EUR/m2/month,18,"Geografisch niveau: land, stad of provincie"
+rent_area,Zuid-Holland,2026Q3,21.58,EUR/m2/month,18,"Geografisch niveau: land, stad of provincie"
+rent_area,Utrecht (provincie),2026Q3,20.86,EUR/m2/month,18,"Geografisch niveau: land, stad of provincie"
+rent_area,Drenthe,2026Q3,13.16,EUR/m2/month,18,"Geografisch niveau: land, stad of provincie"
+rent_area,Friesland,2026Q3,13.6,EUR/m2/month,18,"Geografisch niveau: land, stad of provincie"
+finish_share,Kaal,2026Q3,7.2,percent,16,Alleen woningen met bekende oplevervorm; afronding
+finish_price,Kaal,2026Q3,18.51,EUR/m2/month,16,
+finish_share,Gestoffeerd,2026Q3,48.4,percent,16,Alleen woningen met bekende oplevervorm; afronding
+finish_price,Gestoffeerd,2026Q3,22.09,EUR/m2/month,16,
+finish_share,Gemeubileerd,2026Q3,44.3,percent,16,Alleen woningen met bekende oplevervorm; afronding
+finish_price,Gemeubileerd,2026Q3,24.9,EUR/m2/month,16,
+selloff_segment_share,Middenhuur,2025Q3,20.8,percent,13,Aandeel binnen uitponding; geen absolute aantallen
+selloff_segment_share,Middenhuur,2026Q3,14.6,percent,13,Aandeel binnen uitponding; geen absolute aantallen
+selloff_segment_share,Boven € 2.000,2025Q3,21.3,percent,13,Aandeel binnen uitponding; geen absolute aantallen
+selloff_segment_share,Boven € 2.000,2026Q3,32.7,percent,13,Aandeel binnen uitponding; geen absolute aantallen
+selloff_city_share,Amstelveen,2024-07-01_to_2026-08,13.3,percent,14,"Aandeel verkochte woningen eerder aangeboden op platforms; steden >=500 verkopen; Weesp is plaats, geen zelfstandige gemeente"
+selloff_city_share,Weesp,2024-07-01_to_2026-08,10.1,percent,14,"Aandeel verkochte woningen eerder aangeboden op platforms; steden >=500 verkopen; Weesp is plaats, geen zelfstandige gemeente"
+selloff_city_share,Amsterdam,2024-07-01_to_2026-08,9.1,percent,14,"Aandeel verkochte woningen eerder aangeboden op platforms; steden >=500 verkopen; Weesp is plaats, geen zelfstandige gemeente"
+selloff_city_share,Rotterdam,2024-07-01_to_2026-08,8.8,percent,14,"Aandeel verkochte woningen eerder aangeboden op platforms; steden >=500 verkopen; Weesp is plaats, geen zelfstandige gemeente"
+selloff_city_share,Wassenaar,2024-07-01_to_2026-08,8.1,percent,14,"Aandeel verkochte woningen eerder aangeboden op platforms; steden >=500 verkopen; Weesp is plaats, geen zelfstandige gemeente"
+selloff_city_share,Hilversum,2024-07-01_to_2026-08,8.1,percent,14,"Aandeel verkochte woningen eerder aangeboden op platforms; steden >=500 verkopen; Weesp is plaats, geen zelfstandige gemeente"
+selloff_city_share,Den Haag,2024-07-01_to_2026-08,7.6,percent,14,"Aandeel verkochte woningen eerder aangeboden op platforms; steden >=500 verkopen; Weesp is plaats, geen zelfstandige gemeente"
+selloff_city_share,Eindhoven,2024-07-01_to_2026-08,7.6,percent,14,"Aandeel verkochte woningen eerder aangeboden op platforms; steden >=500 verkopen; Weesp is plaats, geen zelfstandige gemeente"
+annual_growth,Huurprijs per m²,2026Q3,4.4,percent,11,"Koopprijzen en inflatie juli-augustus, september niet beschikbaar bij publicatie"
+growth_since_2021,Huurprijs per m²,2026Q3,34.9,percent,11,Basis 2021; koopprijzen en inflatie juli-augustus
+annual_growth,Koopprijzen,2026Q3,3.5,percent,11,"Koopprijzen en inflatie juli-augustus, september niet beschikbaar bij publicatie"
+growth_since_2021,Koopprijzen,2026Q3,46.7,percent,11,Basis 2021; koopprijzen en inflatie juli-augustus
+annual_growth,Inflatie,2026Q3,3.2,percent,11,"Koopprijzen en inflatie juli-augustus, september niet beschikbaar bij publicatie"
+growth_since_2021,Inflatie,2026Q3,29.4,percent,11,Basis 2021; koopprijzen en inflatie juli-augustus

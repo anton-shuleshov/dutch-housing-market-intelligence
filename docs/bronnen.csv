@@ -1,0 +1,14 @@
+bron,onderwerp,url,bestand,periode,status
+CBS 83625NED,Koopsommen,https://www.cbs.nl/nl-nl/cijfers/detail/83625NED,cbs_83625_prices.csv,2015–2025,Bronextract gecontroleerd
+CBS 86380NED,Huishoudinkomens,https://www.cbs.nl/nl-nl/cijfers/detail/86380NED,cbs_86380_income.csv,2015–2025,Bronextract gecontroleerd
+CBS 83671NED,Vergunningen,https://www.cbs.nl/nl-nl/cijfers/detail/83671NED,cbs_83671_permits.csv,2015–2026,Bronextract gecontroleerd
+CBS 85773NED,Landelijke koopmarkt,https://www.cbs.nl/nl-nl/cijfers/detail/85773NED,cbs_national_house_price_index_monthly.csv,2015–2026,Historische selectie
+CBS 85035NED,Woningvoorraad,https://www.cbs.nl/nl-nl/cijfers/detail/85035NED,data/source_extracts/report_tables,2021–2026,Overgenomen rapporttabel
+CBS ouderkoppels,Inkomenskwintielen,https://www.cbs.nl/nl-nl/longread/statistische-trends/2026/ouderkoppels-van-gelijk-geslacht/3-resultaten,v9_parent_income.csv,2003–2023,Gepubliceerde tabel
+CBS huwelijken,Gemeentelijke context,https://www.cbs.nl/nl-nl/nieuws/2026/13/25-jaar-na-invoering-homohuwelijk-ruim-duizend-echtparen-vieren-jubileum,v9_municipal_context.csv,2026,Gepubliceerde tabel
+CBS Kadaster,Transactiegroei,https://www.cbs.nl/nl-nl/nieuws/2026/04/prijsstijging-bestaande-koopwoningen-in-drenthe-het-grootst-in-2025,v9_transaction_growth.csv,2025,Gepubliceerde tabel
+Woonservice,Toewijzingen,https://constaterendedat.nl/heemskerk/document/trendmonitor-woonruimteverdeling-ijmond-zuid-kennemerland-2025-93d1f8c3-c2a1-5417-b5ca-b4cd960d6ccb,woonservice_*.csv,2021–2025,Regionale PDF-transcriptie
+SVNK,Toewijzingen en loting,https://heiloo.bestuurlijkeinformatie.nl/Document/View/40db7f03-935a-4cd9-b6f5-355d0ac2f41a,svnk_*.csv,2020–2025,Regionale PDF-transcriptie; niet volledig 2025
+Pararius,Vrije huur,https://www.pararius.nl/nieuws,pararius_q3_2026.csv,Q3 2026,PDF-transcriptie
+ECB,Hypotheekrente,https://data.ecb.europa.eu/,ecb_mortgage_monthly.csv,2015–2025,Historische snapshot
+Provincie Noord-Holland,Prognose,https://www.noord-holland.nl/Onderwerpen/Ruimtelijke_inrichting/Demografie,data/source_extracts/report_tables,2050,Externe prognose

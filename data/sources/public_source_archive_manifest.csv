@@ -1,0 +1,5 @@
+file,url,local_file,downloaded,md5
+svnk_2023.pdf,https://www.svnk.nl/fileadmin/user_upload/Bestanden_website/01_-_2024_Rapportage_woonruimteverdeling_SVNK_2023_versie_23_april_2024.pdf,data/raw/external/svnk_2023.pdf,TRUE,8ff0ccc20b64b8b0cce1a04d0fd82f69
+svnk_2024.pdf,https://heiloo.bestuurlijkeinformatie.nl/Document/View/40db7f03-935a-4cd9-b6f5-355d0ac2f41a,data/raw/external/svnk_2024.pdf,TRUE,2c6c06dcbaea2d6bb2fa4d898b5cfdd9
+kennemer_wonen_2025.pdf,https://www.kennemerwonen.nl/media/zsbjs3vr/jaarverslag-kennemer-wonen-2025.pdf,data/raw/external/kennemer_wonen_2025.pdf,TRUE,12abb29fbe3a0562c5e35f5531b6e4cc
+pararius_q4_2025.html,https://www.pararius.nl/nieuws/betaalbare-huurwoningen-verdwijnen-van-de-markt,data/raw/external/pararius_q4_2025.html,FALSE,NA

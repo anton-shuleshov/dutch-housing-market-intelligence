@@ -1,0 +1,197 @@
+---
+title: "Onderzoek — Noord-Holland Housing Intelligence"
+subtitle: "Datavoorbereiding, SQL, validatie en analyse | V9.3"
+author: "Anton Shuleshov"
+lang: nl-NL
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: kable
+    self_contained: true
+    code_folding: show
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE,
+                      fig.width = 10, fig.height = 5)
+source("scripts/01_analysis.R", local = TRUE, encoding = "UTF-8")
+```
+
+# Onderzoeksvraag
+
+Hoe verschilt de toegankelijkheid van koopwoningen, vrije huur en sociale huur
+in Noord-Holland tussen gemeenten en huishoudtypen, en hoe verhouden inkomen,
+woonlasten, transacties en woningaanbod zich tot elkaar? Nederland is benchmark.
+De kernperiode is 2015–2025; beschikbare observaties uit 2026 zijn een afzonderlijke
+actualisatie. De horizon 2050 is een scenario of externe prognose, geen waarneming.
+
+# Bronnen en analytisch model
+
+CBS 83625NED (koopsommen), 86380NED (inkomens), 83671NED (vergunningen),
+85773NED (landelijke prijsindex), regionale Woonservice- en SVNK-rapportages,
+Pararius, ECB, provinciale prognoses en CBS-publicaties over ouderkoppels.
+De sleutels zijn regiocode en jaar. Huishoudtypen, leeftijd en eigendom zijn
+verschillende dimensies; geen optelling over overlappende groepen.
+Zie `docs/bronnen.csv` en `sql/02_model.sql`.
+
+```{r inspectie}
+dim(panel)
+panel |>
+  select(RegioS, Gemeente, year, `Koopsom (€)`, `Prijs/inkomen`) |>
+  slice_head(n = 6) |>
+  knitr::kable(digits = 2)
+coverage |>
+  filter(indicator %in% c("Koopsom (€)", "Prijs/inkomen",
+                          "Mediaan besteedbaar (k€)", "Vergund totaal")) |>
+  knitr::kable()
+```
+
+# Transformatie en SQL
+
+```{r transformatie}
+prices |> slice_head(n = 6) |> knitr::kable()
+incomes |> slice_head(n = 6) |> knitr::kable()
+joined |> slice_head(n = 6) |> knitr::kable(digits = 2)
+```
+
+De onderstaande SQL-query wordt daadwerkelijk uitgevoerd in `scripts/01_analysis.R`.
+De verbinding wordt daar na het ophalen van de resultaten gesloten. Dit
+codevoorbeeld opent geen tweede verbinding.
+
+```sql
+SELECT k.RegioS, k.year, p.price, i.income_k,
+       CASE WHEN i.income_k > 0 THEN p.price / (1000.0 * i.income_k) END AS ratio
+FROM panel_keys AS k
+LEFT JOIN prices AS p ON p.RegioS = k.RegioS AND p.year = k.year
+LEFT JOIN incomes AS i ON i.RegioS = k.RegioS AND i.year = k.year
+ORDER BY k.RegioS, k.year;
+```
+
+```{r sql-resultaat}
+sql_ratio |> slice_head(n = 6) |> knitr::kable(digits = 2)
+stopifnot(nrow(sql_ratio) == nrow(panel))
+```
+
+# Koopmarkt en betaalbaarheid
+
+```{r kooptrend}
+plot_trend()
+```
+
+```{r gemeenten, fig.height=11}
+plot_prices()
+```
+
+De ratio vergelijkt de gemiddelde koopsom met het mediane besteedbare
+huishoudinkomen. Dit is geen hypotheektoets; 2025-inkomens zijn voorlopig.
+
+```{r transacties}
+transactions |>
+  select(region, year, price_index_yoy_pct, transactions_yoy_pct) |>
+  knitr::kable(digits = 1)
+```
+
+Transactiegroei is geen individuele aankoopfrequentie. Geen uitsplitsing naar
+partnersamenstelling beschikbaar.
+
+# Huishoudens en woonlasten
+
+```{r woonlasten}
+scenario_r |>
+  select(household_type, median_disposable_income_eur, mortgage, rent) |>
+  knitr::kable(digits = 1)
+plot_scenarios()
+```
+
+Model: 30 jaar, 100% lening, 3,41% rente; 70 m² vrije huur tegen €25,44/m².
+Peiljaren verschillen. Geen onderhoud, belasting, subsidie of acceptatietoets.
+
+```{r ouderkoppels}
+plot_parents()
+```
+
+De ouderkoppelreeks is landelijk. De gemeentelijke huwelijksindicator uit 2026
+is context, geen schatting van lhbtiqa+-bevolking of woonsucces.
+
+```{r context}
+context_join |> slice_head(n = 6) |> knitr::kable(digits = 2)
+```
+
+# Sociale huur en marktspanning
+
+```{r woonservice}
+plot_social()
+ws_alloc |>
+  select(municipality, offer_model, direct_mediation,
+         total_allocations, urgency_total) |>
+  knitr::kable()
+```
+
+Woonservice omvat zeven gemeenten; de dekking veranderde in 2023.
+Urgentie is een overlappende categorie. SVNK is een afzonderlijk systeem.
+
+```{r loting}
+plot_lottery()
+knitr::kable(svnk)
+```
+
+# Vrije huur en aanbod
+
+```{r huur}
+pararius |>
+  filter(metric == "monthly_rent") |>
+  select(category, period, value, unit) |>
+  knitr::kable()
+```
+
+```{r vergunningen}
+q <- read_extract("cbs_83671_q1_q3.csv")
+q |> slice_head(n = 6) |> knitr::kable()
+```
+
+Vergunningen zijn geen opleveringen. Vergelijk Q1–Q3 met dezelfde periode.
+
+# Controles, discussie en vervolg
+
+```{r controles}
+audit <- read.csv("docs/controle_resultaten.csv", check.names = FALSE)
+stopifnot(all(audit$afwijkingen == 0))
+audit |>
+  summarise(controles = n(), afwijkingen = sum(afwijkingen)) |>
+  knitr::kable()
+```
+
+Niet alle woonruimteverdelers zijn volledig gedekt. De beschikbare bronnen
+bevatten geen individuele koop- of toewijzingskansen naar seksuele oriëntatie.
+Ontbrekende gegevens blijven onbekend. Historische herindelingen zijn niet
+geharmoniseerd. Bronextracten zijn onderscheiden van afgeleide indicatoren.
+Het hoofdrapport `product.Rmd` toont de kernanalyses als controleerbare R-chunks.
+De aanvullende `atlas.Rmd` bewaart de volledige interactieve V9.2-presentatie
+met 36 figuren en 20 tabellen. De 506 regio-jaarrecords worden uit CBS-extracten
+opnieuw berekend. Handmatig getranscribeerde PDF-tabellen blijven broninputs;
+ze worden niet voorgesteld als automatische extracties. Zie `docs/methodiek.md`
+en `docs/bronnen.csv` voor definities, bronverwijzingen en beperkingen.
+
+## Uitgeprobeerde aanpak en keuze voor het eindrapport
+
+De uitgebreide interactieve presentatie was de eerste uitwerking. Voor de
+beoordeling is gekozen voor een afzonderlijk, beknopt RMarkdown-hoofdrapport:
+het laat de joins, indicatoren, grafieken en interpretatie direct zien.
+Ontbrekende historische waarden, het verschil tussen vergunning en oplevering,
+verschillende regionale verhuursystemen en ongelijksoortige huishoudgroepen
+beperken de vergelijkbaarheid. Daarom worden geen causale of individuele
+conclusies getrokken. De officiële Moodle-rubric (100 punten) is verwerkt in
+de inleverchecklist. Een aparte AI-verklaring is niet in de aangeleverde
+modulecriteria opgenomen; eventuele algemene opleidingsregels blijven gelden.
+
+```{r figurenregister}
+read.csv("docs/figurenregister.csv", check.names = FALSE) |>
+  select(nummer, grafiek, broncode) |>
+  knitr::kable()
+```
+
+```{r omgeving}
+sessionInfo()
+```

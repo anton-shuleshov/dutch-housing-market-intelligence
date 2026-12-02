@@ -1,0 +1,25 @@
+{
+  "odata.metadata":"https://opendata.cbs.nl/ODataApi/OData/86165NED/$metadata#Cbs.OData.WebAPI.WijkenEnBuurten","value":[
+    {
+      "Key":"GM0361    ","Title":"Alkmaar","Description":"Gemeente 'Alkmaar' (GM0361)","Municipality":"GM0361","DetailRegionCode":"GM0361"
+    },{
+      "Key":"GM0363    ","Title":"Amsterdam","Description":"Gemeente 'Amsterdam' (GM0363)","Municipality":"GM0363","DetailRegionCode":"GM0363"
+    },{
+      "Key":"GM0375    ","Title":"Beverwijk","Description":"Gemeente 'Beverwijk' (GM0375)","Municipality":"GM0375","DetailRegionCode":"GM0375"
+    },{
+      "Key":"GM0377    ","Title":"Bloemendaal","Description":"Gemeente 'Bloemendaal' (GM0377)","Municipality":"GM0377","DetailRegionCode":"GM0377"
+    },{
+      "Key":"GM0392    ","Title":"Haarlem","Description":"Gemeente 'Haarlem' (GM0392)","Municipality":"GM0392","DetailRegionCode":"GM0392"
+    },{
+      "Key":"GM0396    ","Title":"Heemskerk","Description":"Gemeente 'Heemskerk' (GM0396)","Municipality":"GM0396","DetailRegionCode":"GM0396"
+    },{
+      "Key":"GM0397    ","Title":"Heemstede","Description":"Gemeente 'Heemstede' (GM0397)","Municipality":"GM0397","DetailRegionCode":"GM0397"
+    },{
+      "Key":"GM0450    ","Title":"Uitgeest","Description":"Gemeente 'Uitgeest' (GM0450)","Municipality":"GM0450","DetailRegionCode":"GM0450"
+    },{
+      "Key":"GM0453    ","Title":"Velsen","Description":"Gemeente 'Velsen' (GM0453)","Municipality":"GM0453","DetailRegionCode":"GM0453"
+    },{
+      "Key":"GM0473    ","Title":"Zandvoort","Description":"Gemeente 'Zandvoort' (GM0473)","Municipality":"GM0473","DetailRegionCode":"GM0473"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+controle,rijen,numeriek_beschikbaar,gelijk_inclusief_ontbrekend,afwijkingen
+CBS koopsom,506,498,506,0
+Huishoudens (x 1000),506,506,506,0
+Gemiddeld besteedbaar (k€),506,506,506,0
+Gemiddeld gestandaardiseerd (k€),506,506,506,0
+Mediaan besteedbaar (k€),506,506,506,0
+Mediaan gestandaardiseerd (k€),506,506,506,0
+Alleenstaand (%),506,506,506,0
+Alleenstaand inkomen (k€),506,506,506,0
+Paar zonder kinderen (%),506,506,506,0
+Paar zonder kinderen inkomen (k€),506,506,506,0
+Paar met kinderen (%),506,506,506,0
+Paar met kinderen inkomen (k€),506,506,506,0
+Eenoudergezin (%),506,506,506,0
+Eenoudergezin inkomen (k€),506,485,506,0
+Overig meerpersoons (%),506,506,506,0
+Overig meerpersoons inkomen (k€),506,401,506,0
+Tot 25 (%),506,506,506,0
+25–44 (%),506,506,506,0
+45–64 (%),506,506,506,0
+65+ (%),506,506,506,0
+Eigen woning (%),506,506,506,0
+Huurwoning (%),506,506,506,0
+Met huurtoeslag (%),506,506,506,0
+Vergund totaal,506,462,506,0
+Vergund huur,506,462,506,0
+Vergund koop,506,462,506,0
+Prijs/inkomen,506,498,506,0
+Vergund per 1000 huishoudens,506,462,506,0
+Huurdeel vergunningen (%),506,454,506,0
+Model hypotheek (%),506,498,506,0
+Alleenstaand prijs/inkomen,506,498,506,0
+Paar zonder kinderen prijs/inkomen,506,498,506,0
+Paar met kinderen prijs/inkomen,506,498,506,0
+Eenoudergezin prijs/inkomen,506,477,506,0
+Overig meerpersoons prijs/inkomen,506,393,506,0
+Koopsomgroei sinds 2015 (%),506,484,506,0
+Inkomensgroei sinds 2015 (%),506,506,506,0
+Prijs-inkomensdivergentie (pp),506,484,506,0
+Koopsompremie t.o.v. NL (%),506,498,506,0
+Betaalbaarheidsverschil t.o.v. NL (×),506,498,506,0
+Alleenstaand nadeel t.o.v. paar (×),506,498,506,0
+Eenouder nadeel t.o.v. gezin (×),506,477,506,0
+Huishoudensgroei sinds 2015 (%),506,506,506,0
+"Rentegevoeligheid 3,41–5% (pp)",506,498,506,0
+Vergunningen per 100 extra huishoudens (5 jaar),506,231,506,0
+V9 koppeling Koopsom (€),44,44,44,0
+V9 koppeling Prijs/inkomen,44,44,44,0
+V9 koppeling Alleenstaand (%),44,44,44,0
+V9 koppeling Paar met kinderen (%),44,44,44,0
+V9 koppeling Huurwoning (%),44,44,44,0
+V9 inkomen huishoudtypen,5,5,5,0
+V9 hypotheeklasten,5,5,5,0
+V9 huurlasten,5,5,5,0
+HTML Huishoudens (x 1000),506,506,506,0
+HTML Gemiddeld besteedbaar (k€),506,506,506,0
+HTML Gemiddeld gestandaardiseerd (k€),506,506,506,0
+HTML Mediaan besteedbaar (k€),506,506,506,0
+HTML Mediaan gestandaardiseerd (k€),506,506,506,0
+HTML Koopsom (€),506,498,506,0
+HTML Vergund huur,506,462,506,0
+HTML Vergund koop,506,462,506,0
+HTML Vergund totaal,506,462,506,0
+HTML Prijs/inkomen,506,498,506,0
+HTML Vergund per 1000 huishoudens,506,462,506,0
+HTML Huurdeel vergunningen (%),506,454,506,0
+HTML Model hypotheek (%),506,498,506,0
+HTML Alleenstaand (%),506,506,506,0
+HTML Alleenstaand inkomen (k€),506,506,506,0
+HTML Alleenstaand prijs/inkomen,506,498,506,0
+HTML Paar zonder kinderen (%),506,506,506,0
+HTML Paar zonder kinderen inkomen (k€),506,506,506,0
+HTML Paar zonder kinderen prijs/inkomen,506,498,506,0
+HTML Paar met kinderen (%),506,506,506,0
+HTML Paar met kinderen inkomen (k€),506,506,506,0
+HTML Paar met kinderen prijs/inkomen,506,498,506,0
+HTML Eenoudergezin (%),506,506,506,0
+HTML Eenoudergezin inkomen (k€),506,485,506,0
+HTML Eenoudergezin prijs/inkomen,506,477,506,0
+HTML Overig meerpersoons (%),506,506,506,0
+HTML Overig meerpersoons inkomen (k€),506,401,506,0
+HTML Overig meerpersoons prijs/inkomen,506,393,506,0
+HTML Tot 25 (%),506,506,506,0
+HTML 25–44 (%),506,506,506,0
+HTML 45–64 (%),506,506,506,0
+HTML 65+ (%),506,506,506,0
+HTML Eigen woning (%),506,506,506,0
+HTML Huurwoning (%),506,506,506,0
+HTML Met huurtoeslag (%),506,506,506,0
+HTML Koopsomgroei sinds 2015 (%),506,484,506,0
+HTML Inkomensgroei sinds 2015 (%),506,506,506,0
+HTML Prijs-inkomensdivergentie (pp),506,484,506,0
+HTML Koopsompremie t.o.v. NL (%),506,498,506,0
+HTML Betaalbaarheidsverschil t.o.v. NL (×),506,498,506,0
+HTML Alleenstaand nadeel t.o.v. paar (×),506,498,506,0
+HTML Eenouder nadeel t.o.v. gezin (×),506,477,506,0
+HTML Huishoudensgroei sinds 2015 (%),506,506,506,0
+HTML Vergunningen per 100 extra huishoudens (5 jaar),506,231,506,0
+"HTML Rentegevoeligheid 3,41–5% (pp)",506,498,506,0

@@ -1,0 +1,3 @@
+file,url,bytes,md5,snapshot_utc
+data/raw/external/ecb_mir_nl_2015_2025.csv,https://data-api.ecb.europa.eu/service/data/MIR/M.NL.B.A2C.A.R.A.2250.EUR.N?startPeriod=2015-01&endPeriod=2025-12&format=csvdata,82733,501983fe292a602fadb309d5bbe03f0d,2026-11-25 19:03:12 UTC
+data/raw/external/gemeenten_2025.geojson,https://cartomap.github.io/nl/wgs84/gemeente_2025.geojson,169295,88a2f75f96c69b748cd1232cdadf8677,2026-11-25 19:03:12 UTC

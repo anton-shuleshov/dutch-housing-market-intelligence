@@ -1,0 +1,16 @@
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.DS_Store
+__pycache__/
+.venv/
+*.sqlite
+*.knit.md
+product_rmarkdown_files/
+onderzoek_files/
+
+# Third-party documents retained in the private exam archive only
+data/raw/**/*.pdf
+data/raw/**/*.xlsx
+*_candidate.html

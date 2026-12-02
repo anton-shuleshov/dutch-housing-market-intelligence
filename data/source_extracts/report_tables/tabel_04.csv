@@ -1,0 +1,11 @@
+Eigen indicator,NH 2025,Dekking gemeenten,Berekening,Bron
+Koopsomgroei sinds 2015 (%),"108,27",42/44,100 × (koopsom / koopsom 2015 − 1),CBS 83625NED
+Inkomensgroei sinds 2015 (%),"53,92",44/44,100 × (mediaan inkomen / mediaan inkomen 2015 − 1),CBS 86380NED
+Prijs-inkomensdivergentie (pp),"54,35",42/44,Koopsomgroei − inkomensgroei sinds 2015,CBS 83625NED + 86380NED
+Koopsompremie t.o.v. NL (%),"18,96",44/44,100 × (lokale koopsom / NL-koopsom − 1),CBS 83625NED
+Betaalbaarheidsverschil t.o.v. NL (×),"1,93",44/44,Lokale prijs/inkomen − NL prijs/inkomen,CBS 83625NED + 86380NED
+Alleenstaand nadeel t.o.v. paar (×),"2,03",44/44,Prijs/inkomen alleenstaand / prijs/inkomen paar zonder kinderen,CBS 83625NED + 86380NED
+Eenouder nadeel t.o.v. gezin (×),"1,84",23/44,Prijs/inkomen eenouder / prijs/inkomen paar met kinderen,CBS 83625NED + 86380NED
+Huishoudensgroei sinds 2015 (%),"10,28",44/44,100 × (huishoudens / huishoudens 2015 − 1),CBS 86380NED
+Vergunningen per 100 extra huishoudens (5 jaar),—,38/44,100 × som vergunningen laatste 5 jaar / netto huishoudensgroei over 5 jaar; alleen positieve groei,CBS 83671NED + 86380NED
+"Rentegevoeligheid 3,41–5% (pp)","12,94",44/44,"Verschil bruto modelwoonquote bij 5% en 3,41%, 30 jaar, 100% lening",CBS 83625NED + 86380NED; model

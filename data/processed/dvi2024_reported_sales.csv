@@ -1,0 +1,11 @@
+year,region_code,municipality,source_rows,sales_future_residents_reported,sales_future_residents_nonblank,sales_other_reported,sales_other_nonblank,source_sheet
+2024,GM0361,Alkmaar,11,38,5,,0,Gemeente mutaties
+2024,GM0363,Amsterdam,19,609,12,5,2,Gemeente mutaties
+2024,GM0375,Beverwijk,7,9,2,,0,Gemeente mutaties
+2024,GM0377,Bloemendaal,6,,0,11,1,Gemeente mutaties
+2024,GM0392,Haarlem,11,36,3,,0,Gemeente mutaties
+2024,GM0396,Heemskerk,7,,0,,0,Gemeente mutaties
+2024,GM0397,Heemstede,5,4,2,,0,Gemeente mutaties
+2024,GM0450,Uitgeest,3,1,1,,0,Gemeente mutaties
+2024,GM0453,Velsen,7,,0,1,1,Gemeente mutaties
+2024,GM0473,Zandvoort,3,,0,,0,Gemeente mutaties

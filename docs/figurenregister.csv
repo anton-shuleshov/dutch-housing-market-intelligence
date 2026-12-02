@@ -1,0 +1,37 @@
+nummer,grafiek,sectie,broncode,originele_sha256,breedte,hoogte
+1,housing-allocations,Aanbodmodel versus bemiddeling,archive/v3_1/product.Rmd::housing-allocations,f41ced593c0feda7dc36fd2de12fa0770285822ae6dd8be456815042998e5ca5,10.5,5.8
+2,rings,Aanbodmodel versus bemiddeling,archive/v3_1/product.Rmd::rings,7e21152718165b860718388540d8c85613aa4132b496856578efdeb33264c0a2,10.5,5.2
+3,urgency-share,Urgentie en andere voorrangsregels,archive/v3_1/product.Rmd::urgency-share,a8f1a7bb5ad559e8e6255e72424e502d32f6316a345166ad83f228bd92d122db,10.5,5.8
+4,demand,Woningzoekenden en druk op de markt,archive/v3_1/product.Rmd::demand,61f3d9330814b01281a380ce9c9be67ba86aaf6448df07fba446cc17b5eebf82,10.5,5.0
+5,pressure-detail,Woningzoekenden en druk op de markt,archive/v3_1/product.Rmd::pressure-detail,c37838cf671ad815b681c82ad16594339207665bc326a657457e3c3be746bbad,10.5,6.1
+6,categories,Toewijzingscategorieën,archive/v3_1/product.Rmd::categories,57ff09c1b744fe2f3f9b76a14f720c79b0eeb22052e9d68fce9b39144d0fd4a9,10.5,5.5
+7,ws-household,Huishoudtype en leeftijd in Woonservice,archive/v3_1/product.Rmd::ws-household,176931eb4311fa4b5881297d77c3604224bc49783ba2926b2792e257de097eb4,10.5,5.7
+8,ws-family-rings,Huishoudtype en leeftijd in Woonservice,archive/v3_1/product.Rmd::ws-family-rings,af0a3460015e79abd10559db5ae0b4d72fc2ba1e7010507baf93c0e94a8eba90,10.5,4.4
+9,ws-age,Huishoudtype en leeftijd in Woonservice,archive/v3_1/product.Rmd::ws-age,c3bbf81930063c21f0dcb77bf08dfdf51817127364bd99835109475e8a16c422,10.5,5.2
+10,uitgeest-routes,"Uitgeest: inschrijfduur, loting, voorrang en bemiddeling",archive/v3_1/product.Rmd::uitgeest-routes,84e55d55c0bb0fbaec5064f485a9df073bad417401f9dd199a48afa16755c4db,10.5,5.8
+11,svnk-municipal-history,"Uitgeest: inschrijfduur, loting, voorrang en bemiddeling",archive/v3_1/product.Rmd::svnk-municipal-history,423376d46aa379e1cdb03110870573fe9ee610d60070acb6348f4e7cfee80a22,10.5,5.8
+12,lottery-comparison,"Loting: deelnemers, aanbod en slaagkans",archive/v3_1/product.Rmd::lottery-comparison,0a15df192f5807160870e01d363d178794960eb760775141047a5f5e2564a89b,10.5,5.8
+13,svnk-age,Leeftijd en huishoudgrootte: vergelijking van kansen,archive/v3_1/product.Rmd::svnk-age,826e0928a21846d3bce88ad5c1c6e6ca9b82457b7756547439102dac8721afa5,10.5,5.8
+14,svnk-household,Leeftijd en huishoudgrootte: vergelijking van kansen,archive/v3_1/product.Rmd::svnk-household,220f9258913e509b30f90f35aa5e7f03e7d0ca0eec5d4f8a24628489b1b327f6,10.5,5.0
+15,svnk-statusholders,Statushouders en bijzondere bemiddeling,archive/v3_1/product.Rmd::svnk-statusholders,8d115e9a1e323812ef381e13c310cca5d47a9b2e98868557044eaf8c98f40d08,10.5,5.8
+16,mediation-reasons,Statushouders en bijzondere bemiddeling,archive/v3_1/product.Rmd::mediation-reasons,2e7dc0a30308e4de6dfe3f8cbba401ff0a18766daa5a8244dc0728d6dc7a650a,10.5,5.8
+17,svnk-recent,Recente regionale ontwikkeling,archive/v3_1/product.Rmd::svnk-recent,816530e315029b7e8445898ddf125ccac93aa2639df0a9ebd988190127d06403,10.5,5.8
+18,household-scenarios,Woonlasten per huishoudtype,scripts/05_all_charts.R,554fa9e7be391d26d21daec0214ed908903a57a4e56c5c18c2fbb9de965ffa88,10.5,5.11
+19,parent-income,Ouderkoppels en inkomensverdeling,scripts/05_all_charts.R,b097bb52dd237aa7960ca7dd4b4213d85630d8a26656136afda3f7ea851f15b6,10.5,4.44
+20,transactions,Koopmarkt: transactieactiviteit,scripts/05_all_charts.R,b813bcb3a64a1b987e9088beb134471638d4a20da0a0e941c58c1395d96eb6d3,10.5,4.58
+21,par26-segment,Vraag en aanbod per prijsklasse,archive/v3_1/product.Rmd::par26-segment,b7973df259057b3d4ae4399b0bc0a741022c2a7a15fd5b686891bf1f680c276e,10.5,5.8
+22,par26-geography,Regionale prijzen en oplevervorm,archive/v3_1/product.Rmd::par26-geography,a91a4bcdeb76ab37ebdb43de63c2e1008c4407850760be5d56a56d385a826537,10.5,6.4
+23,par26-finish,Regionale prijzen en oplevervorm,archive/v3_1/product.Rmd::par26-finish,e985fc9cb738d64ef5b86495b7acf37573c1ac2e117be45f00799bd9a8facafd,10.5,5.5
+24,par26-selloff,Uitponding: van huur naar koop,archive/v3_1/product.Rmd::par26-selloff,5e6e8ba782a6b5d86e8f6dae08e7b2dc502d21a2836f2b07d6b6d69ae51f74c3,10.5,5.8
+25,par26-growth,"Huurprijzen, koopprijzen en inflatie",archive/v3_1/product.Rmd::par26-growth,f56f7b48dcb110ce713f7334fa8c0bf16d7d5d7685ce166eb6b2eb7638e21029,10.5,5.8
+26,construction-national,Nieuwbouw en ontwikkeling van de woningvoorraad,archive/v3_1/product.Rmd::construction-national,1b5ee586130fa6385a6b5a10d8ecfb7d56b4f5cc14496e2a3562c6bbe6e6f36e,10.5,5.8
+27,permits,Vergunde woningen in de geselecteerde gemeenten,archive/v3_1/product.Rmd::permits,29a51d36a4e74c846722c12a04603ea80cf8ca10f1aaddc459e73e154335ae26,10.5,6.8
+28,gender-overview,Regionale woonbehoefte en demografie,archive/v3_1/product.Rmd::gender-overview,777a4ea52889c71e6dc2bc4216ca732a76b8e5caf4f07e773f60fe2e5fcc8ae7,10.5,5.6
+29,household-mix,Regionale woonbehoefte en demografie,archive/v3_1/product.Rmd::household-mix,f5eae008312626d851796fb612d19d0e9b447b65f4035febb57bd20928a04d0c,10.5,6.0
+30,age-mix,Regionale woonbehoefte en demografie,archive/v3_1/product.Rmd::age-mix,26669f3612de54c0eb23ddc6d13f32dd7e0e88dab14572da7dea8febe86caae9,10.5,6.0
+31,local-ownership,Gemeentelijke woningvoorraad en WOZ,archive/v3_1/product.Rmd::local-ownership,ea3145b5e671fe82d8c086d2c238cacd6dae51a1b95a1b5f775dabcf0d612531,10.5,6.0
+32,local-woz,Gemeentelijke woningvoorraad en WOZ,archive/v3_1/product.Rmd::local-woz,259101d52ced69f201ebdcae8cad8b0cff004cdb88e187fee6df248e1333d223,10.5,5.7
+33,map-aff,Geografische verschillen,archive/v3_1/product.Rmd::map-aff,de24f9885da8d7f76092100656968511d5d473990affa6cf54b472bb6f8dd040,10.5,7.0
+34,map-stock,Geografische verschillen,archive/v3_1/product.Rmd::map-stock,484ccdba08268541ceff502522089c4ca508461bf0c2186db6473a2d0f6a45f5,10.5,7.0
+35,permits-intensity,Geografische verschillen,archive/v3_1/product.Rmd::permits-intensity,c91fd84776992294ded23744c1667c052e61126a556395a3433315f9c1701813,10.5,5.7
+36,municipal-context,Huishoudsamenstelling en gemeentelijke wooncontext,scripts/05_all_charts.R,8ff72e658c14b51b526eae78587942834453b9bc3c9668712a7487e164f38641,10.5,5.57

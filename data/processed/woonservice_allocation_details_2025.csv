@@ -1,0 +1,155 @@
+year,municipality,route,category,allocations,source_page
+2025,Beverwijk,Aanbodmodel,Regulier via inschrijfduur,294,24
+2025,Bloemendaal,Aanbodmodel,Regulier via inschrijfduur,31,24
+2025,Haarlem,Aanbodmodel,Regulier via inschrijfduur,571,24
+2025,Heemskerk,Aanbodmodel,Regulier via inschrijfduur,236,24
+2025,Heemstede,Aanbodmodel,Regulier via inschrijfduur,48,24
+2025,Velsen,Aanbodmodel,Regulier via inschrijfduur,393,24
+2025,Zandvoort,Aanbodmodel,Regulier via inschrijfduur,129,24
+2025,Beverwijk,Aanbodmodel,WMO/zorgindicatie/zorgwoning,0,24
+2025,Bloemendaal,Aanbodmodel,WMO/zorgindicatie/zorgwoning,0,24
+2025,Haarlem,Aanbodmodel,WMO/zorgindicatie/zorgwoning,20,24
+2025,Heemskerk,Aanbodmodel,WMO/zorgindicatie/zorgwoning,18,24
+2025,Heemstede,Aanbodmodel,WMO/zorgindicatie/zorgwoning,4,24
+2025,Velsen,Aanbodmodel,WMO/zorgindicatie/zorgwoning,2,24
+2025,Zandvoort,Aanbodmodel,WMO/zorgindicatie/zorgwoning,3,24
+2025,Beverwijk,Aanbodmodel,Ouder worden en prettig wonen,13,24
+2025,Bloemendaal,Aanbodmodel,Ouder worden en prettig wonen,0,24
+2025,Haarlem,Aanbodmodel,Ouder worden en prettig wonen,29,24
+2025,Heemskerk,Aanbodmodel,Ouder worden en prettig wonen,0,24
+2025,Heemstede,Aanbodmodel,Ouder worden en prettig wonen,2,24
+2025,Velsen,Aanbodmodel,Ouder worden en prettig wonen,26,24
+2025,Zandvoort,Aanbodmodel,Ouder worden en prettig wonen,0,24
+2025,Beverwijk,Aanbodmodel,Binding Bloemendaal,0,24
+2025,Bloemendaal,Aanbodmodel,Binding Bloemendaal,2,24
+2025,Haarlem,Aanbodmodel,Binding Bloemendaal,0,24
+2025,Heemskerk,Aanbodmodel,Binding Bloemendaal,0,24
+2025,Heemstede,Aanbodmodel,Binding Bloemendaal,0,24
+2025,Velsen,Aanbodmodel,Binding Bloemendaal,0,24
+2025,Zandvoort,Aanbodmodel,Binding Bloemendaal,0,24
+2025,Beverwijk,Aanbodmodel,Passend wonen Zandvoort,0,24
+2025,Bloemendaal,Aanbodmodel,Passend wonen Zandvoort,0,24
+2025,Haarlem,Aanbodmodel,Passend wonen Zandvoort,0,24
+2025,Heemskerk,Aanbodmodel,Passend wonen Zandvoort,0,24
+2025,Heemstede,Aanbodmodel,Passend wonen Zandvoort,0,24
+2025,Velsen,Aanbodmodel,Passend wonen Zandvoort,0,24
+2025,Zandvoort,Aanbodmodel,Passend wonen Zandvoort,3,24
+2025,Beverwijk,Aanbodmodel,Middeninkomens Mix & Match Velsen,0,24
+2025,Bloemendaal,Aanbodmodel,Middeninkomens Mix & Match Velsen,0,24
+2025,Haarlem,Aanbodmodel,Middeninkomens Mix & Match Velsen,0,24
+2025,Heemskerk,Aanbodmodel,Middeninkomens Mix & Match Velsen,0,24
+2025,Heemstede,Aanbodmodel,Middeninkomens Mix & Match Velsen,0,24
+2025,Velsen,Aanbodmodel,Middeninkomens Mix & Match Velsen,38,24
+2025,Zandvoort,Aanbodmodel,Middeninkomens Mix & Match Velsen,0,24
+2025,Beverwijk,Aanbodmodel,Vitale beroepen,0,24
+2025,Bloemendaal,Aanbodmodel,Vitale beroepen,0,24
+2025,Haarlem,Aanbodmodel,Vitale beroepen,7,24
+2025,Heemskerk,Aanbodmodel,Vitale beroepen,0,24
+2025,Heemstede,Aanbodmodel,Vitale beroepen,0,24
+2025,Velsen,Aanbodmodel,Vitale beroepen,0,24
+2025,Zandvoort,Aanbodmodel,Vitale beroepen,0,24
+2025,Beverwijk,Aanbodmodel,Urgentie medisch,21,24
+2025,Bloemendaal,Aanbodmodel,Urgentie medisch,0,24
+2025,Haarlem,Aanbodmodel,Urgentie medisch,38,24
+2025,Heemskerk,Aanbodmodel,Urgentie medisch,14,24
+2025,Heemstede,Aanbodmodel,Urgentie medisch,3,24
+2025,Velsen,Aanbodmodel,Urgentie medisch,21,24
+2025,Zandvoort,Aanbodmodel,Urgentie medisch,9,24
+2025,Beverwijk,Aanbodmodel,Urgentie sociaal,2,24
+2025,Bloemendaal,Aanbodmodel,Urgentie sociaal,1,24
+2025,Haarlem,Aanbodmodel,Urgentie sociaal,0,24
+2025,Heemskerk,Aanbodmodel,Urgentie sociaal,0,24
+2025,Heemstede,Aanbodmodel,Urgentie sociaal,0,24
+2025,Velsen,Aanbodmodel,Urgentie sociaal,0,24
+2025,Zandvoort,Aanbodmodel,Urgentie sociaal,0,24
+2025,Beverwijk,Aanbodmodel,Urgentie mantelzorg,1,24
+2025,Bloemendaal,Aanbodmodel,Urgentie mantelzorg,1,24
+2025,Haarlem,Aanbodmodel,Urgentie mantelzorg,1,24
+2025,Heemskerk,Aanbodmodel,Urgentie mantelzorg,0,24
+2025,Heemstede,Aanbodmodel,Urgentie mantelzorg,0,24
+2025,Velsen,Aanbodmodel,Urgentie mantelzorg,1,24
+2025,Zandvoort,Aanbodmodel,Urgentie mantelzorg,1,24
+2025,Beverwijk,Aanbodmodel,Urgentie uitstroom instelling,1,24
+2025,Bloemendaal,Aanbodmodel,Urgentie uitstroom instelling,0,24
+2025,Haarlem,Aanbodmodel,Urgentie uitstroom instelling,17,24
+2025,Heemskerk,Aanbodmodel,Urgentie uitstroom instelling,4,24
+2025,Heemstede,Aanbodmodel,Urgentie uitstroom instelling,1,24
+2025,Velsen,Aanbodmodel,Urgentie uitstroom instelling,0,24
+2025,Zandvoort,Aanbodmodel,Urgentie uitstroom instelling,0,24
+2025,Beverwijk,Aanbodmodel,Urgentie stadsvernieuwing zonder hulp,0,24
+2025,Bloemendaal,Aanbodmodel,Urgentie stadsvernieuwing zonder hulp,2,24
+2025,Haarlem,Aanbodmodel,Urgentie stadsvernieuwing zonder hulp,20,24
+2025,Heemskerk,Aanbodmodel,Urgentie stadsvernieuwing zonder hulp,0,24
+2025,Heemstede,Aanbodmodel,Urgentie stadsvernieuwing zonder hulp,4,24
+2025,Velsen,Aanbodmodel,Urgentie stadsvernieuwing zonder hulp,0,24
+2025,Zandvoort,Aanbodmodel,Urgentie stadsvernieuwing zonder hulp,1,24
+2025,Beverwijk,Bemiddeling,Beheersproblematiek,0,24
+2025,Bloemendaal,Bemiddeling,Beheersproblematiek,0,24
+2025,Haarlem,Bemiddeling,Beheersproblematiek,0,24
+2025,Heemskerk,Bemiddeling,Beheersproblematiek,0,24
+2025,Heemstede,Bemiddeling,Beheersproblematiek,0,24
+2025,Velsen,Bemiddeling,Beheersproblematiek,7,24
+2025,Zandvoort,Bemiddeling,Beheersproblematiek,0,24
+2025,Beverwijk,Bemiddeling,Klantwensen,18,24
+2025,Bloemendaal,Bemiddeling,Klantwensen,4,24
+2025,Haarlem,Bemiddeling,Klantwensen,59,24
+2025,Heemskerk,Bemiddeling,Klantwensen,19,24
+2025,Heemstede,Bemiddeling,Klantwensen,4,24
+2025,Velsen,Bemiddeling,Klantwensen,20,24
+2025,Zandvoort,Bemiddeling,Klantwensen,10,24
+2025,Beverwijk,Bemiddeling,Senioren,0,24
+2025,Bloemendaal,Bemiddeling,Senioren,0,24
+2025,Haarlem,Bemiddeling,Senioren,0,24
+2025,Heemskerk,Bemiddeling,Senioren,1,24
+2025,Heemstede,Bemiddeling,Senioren,0,24
+2025,Velsen,Bemiddeling,Senioren,0,24
+2025,Zandvoort,Bemiddeling,Senioren,0,24
+2025,Beverwijk,Bemiddeling,Zorg/WMO/rolstoel,3,24
+2025,Bloemendaal,Bemiddeling,Zorg/WMO/rolstoel,1,24
+2025,Haarlem,Bemiddeling,Zorg/WMO/rolstoel,14,24
+2025,Heemskerk,Bemiddeling,Zorg/WMO/rolstoel,1,24
+2025,Heemstede,Bemiddeling,Zorg/WMO/rolstoel,1,24
+2025,Velsen,Bemiddeling,Zorg/WMO/rolstoel,16,24
+2025,Zandvoort,Bemiddeling,Zorg/WMO/rolstoel,1,24
+2025,Beverwijk,Bemiddeling,Urgentie stadsvernieuwing met hulp,6,24
+2025,Bloemendaal,Bemiddeling,Urgentie stadsvernieuwing met hulp,0,24
+2025,Haarlem,Bemiddeling,Urgentie stadsvernieuwing met hulp,19,24
+2025,Heemskerk,Bemiddeling,Urgentie stadsvernieuwing met hulp,1,24
+2025,Heemstede,Bemiddeling,Urgentie stadsvernieuwing met hulp,7,24
+2025,Velsen,Bemiddeling,Urgentie stadsvernieuwing met hulp,4,24
+2025,Zandvoort,Bemiddeling,Urgentie stadsvernieuwing met hulp,1,24
+2025,Beverwijk,Bemiddeling,Divers,4,24
+2025,Bloemendaal,Bemiddeling,Divers,0,24
+2025,Haarlem,Bemiddeling,Divers,33,24
+2025,Heemskerk,Bemiddeling,Divers,22,24
+2025,Heemstede,Bemiddeling,Divers,6,24
+2025,Velsen,Bemiddeling,Divers,7,24
+2025,Zandvoort,Bemiddeling,Divers,0,24
+2025,Beverwijk,Bemiddeling,Urgentie Pact voor Uitstroom,22,24
+2025,Bloemendaal,Bemiddeling,Urgentie Pact voor Uitstroom,5,24
+2025,Haarlem,Bemiddeling,Urgentie Pact voor Uitstroom,53,24
+2025,Heemskerk,Bemiddeling,Urgentie Pact voor Uitstroom,9,24
+2025,Heemstede,Bemiddeling,Urgentie Pact voor Uitstroom,6,24
+2025,Velsen,Bemiddeling,Urgentie Pact voor Uitstroom,18,24
+2025,Zandvoort,Bemiddeling,Urgentie Pact voor Uitstroom,4,24
+2025,Beverwijk,Bemiddeling,Tijdelijke huisvesting,0,24
+2025,Bloemendaal,Bemiddeling,Tijdelijke huisvesting,0,24
+2025,Haarlem,Bemiddeling,Tijdelijke huisvesting,0,24
+2025,Heemskerk,Bemiddeling,Tijdelijke huisvesting,0,24
+2025,Heemstede,Bemiddeling,Tijdelijke huisvesting,0,24
+2025,Velsen,Bemiddeling,Tijdelijke huisvesting,0,24
+2025,Zandvoort,Bemiddeling,Tijdelijke huisvesting,0,24
+2025,Beverwijk,Bemiddeling,Urgentie Beverwijk en Heemskerk,6,24
+2025,Bloemendaal,Bemiddeling,Urgentie Beverwijk en Heemskerk,0,24
+2025,Haarlem,Bemiddeling,Urgentie Beverwijk en Heemskerk,0,24
+2025,Heemskerk,Bemiddeling,Urgentie Beverwijk en Heemskerk,6,24
+2025,Heemstede,Bemiddeling,Urgentie Beverwijk en Heemskerk,0,24
+2025,Velsen,Bemiddeling,Urgentie Beverwijk en Heemskerk,0,24
+2025,Zandvoort,Bemiddeling,Urgentie Beverwijk en Heemskerk,0,24
+2025,Beverwijk,Bemiddeling,Urgentie statushouders,25,24
+2025,Bloemendaal,Bemiddeling,Urgentie statushouders,9,24
+2025,Haarlem,Bemiddeling,Urgentie statushouders,85,24
+2025,Heemskerk,Bemiddeling,Urgentie statushouders,30,24
+2025,Heemstede,Bemiddeling,Urgentie statushouders,12,24
+2025,Velsen,Bemiddeling,Urgentie statushouders,39,24
+2025,Zandvoort,Bemiddeling,Urgentie statushouders,15,24

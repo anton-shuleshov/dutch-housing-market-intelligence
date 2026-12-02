@@ -1,0 +1,446 @@
+---
+title: "Wonen in Noord-Holland"
+subtitle: "Betaalbaarheid en toegankelijkheid | Big Data Analytics"
+author: "Anton Shuleshov · Inholland Academy"
+lang: nl-NL
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float:
+      collapsed: false
+    toc_depth: 2
+    number_sections: true
+    code_folding: hide
+    self_contained: true
+    mathjax: null
+    css: report/exam.css
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE, message = FALSE, warning = FALSE, error = FALSE,
+  fig.width = 8.5, fig.height = 4.5, dpi = 120,
+  fig.align = "center", out.width = "100%"
+)
+source("scripts/01_analysis.R", local = TRUE, encoding = "UTF-8")
+fmt <- function(x, digits = 1) {
+  formatC(x, format = "f", digits = digits,
+          big.mark = ".", decimal.mark = ",")
+}
+fmt_euro <- function(x) paste0("€ ", fmt(x, 0))
+report_table <- function(x, caption, digits = 1) {
+  knitr::kable(
+    x, caption = caption, digits = digits,
+    format.args = list(big.mark = ".", decimal.mark = ","),
+    row.names = FALSE
+  )
+}
+blue <- "#245D83"
+teal <- "#167C80"
+gold <- "#B07621"
+exam_theme <- function() {
+  theme_minimal(base_size = 12) +
+    theme(
+      panel.grid.minor = element_blank(),
+      legend.position = "bottom",
+      plot.title = element_text(face = "bold", size = 14),
+      plot.caption = element_text(hjust = 0, size = 9),
+      plot.margin = margin(8, 15, 8, 8)
+    )
+}
+label_nl <- scales::label_number(big.mark = ".", decimal.mark = ",")
+label_pct <- scales::label_number(suffix = "%", decimal.mark = ",")
+```
+
+# Samenvatting
+
+```{r kernwaarden, include=FALSE}
+market_2025 <- panel |>
+  filter(year == 2025, RegioS %in% c("PV27", "NL01"))
+nh_2025 <- market_2025 |> filter(RegioS == "PV27")
+nl_2025 <- market_2025 |> filter(RegioS == "NL01")
+nh_2015 <- panel |> filter(year == 2015, RegioS == "PV27")
+ws_2025 <- ws |> filter(year == 2025)
+nh_rent <- pararius |>
+  filter(metric == "rent_area", category == "Noord-Holland",
+         period == "2026Q3") |>
+  pull(value)
+stopifnot(nrow(nh_2025) == 1L, nrow(nl_2025) == 1L,
+          nrow(ws_2025) == 1L, length(nh_rent) == 1L)
+```
+
+<div class="summary-grid">
+<div class="metric"><span>Gemiddelde koopsom · 2025</span><strong>`r fmt_euro(nh_2025[["Koopsom (€)"]])`</strong><small>Noord-Holland</small></div>
+<div class="metric"><span>Koopsom / jaarinkomen · 2025</span><strong>`r fmt(nh_2025[["Prijs/inkomen"]])`×</strong><small>Nederland: `r fmt(nl_2025[["Prijs/inkomen"]])`×</small></div>
+<div class="metric"><span>Vrije huur · Q3 2026</span><strong>€ `r fmt(nh_rent, 2)`/m²</strong><small>Noord-Holland, nieuwe verhuringen</small></div>
+<div class="metric"><span>Slaagkans · 2025</span><strong>`r fmt(ws_2025$success_pct)`%</strong><small>Woonservice, regionaal</small></div>
+</div>
+
+**Hoofdboodschap.** De gemiddelde koopsom is sinds 2015 sneller gestegen dan
+het mediane besteedbare huishoudinkomen. In 2025 ligt de prijs-inkomensratio
+in Noord-Holland boven het landelijke niveau. Een modelberekening wijst op
+hoge woonlasten voor alleenstaanden; tegelijk is de sociale huurmarkt in de
+onderzochte regio's krap. Het vergunde woningaanbod groeit in de meest recente
+kwartaalvergelijking, maar vergunningen zijn nog geen opgeleverde woningen.
+
+De indicatoren meten verschillende onderdelen van de woningmarkt. Ze vormen
+geen individuele hypotheektoets, huuracceptatietoets of voorspelde slaagkans.
+
+# Onderzoeksvraag en aanpak
+
+**Hoe verschilt de toegankelijkheid van koopwoningen, vrije huur en sociale
+huur in Noord-Holland tussen gemeenten en huishoudtypen, en hoe verhouden
+inkomen, woonlasten en woningaanbod zich tot elkaar?**
+
+Deelvragen: (1) Hoe verandert de prijsdruk sinds 2015? (2) Hoe groot zijn de
+verschillen tussen gemeenten en huishoudtypen? (3) Wat zeggen de beschikbare
+huur- en vergunninggegevens over alternatieven voor koop?
+
+De kernanalyse gebruikt CBS-gegevens voor 2015–2025: 44 gemeenten volgens de
+referentie-indeling van 2025, de provincie en Nederland als benchmark. De
+huur- en vergunninggegevens uit 2026 zijn een afzonderlijke actualisatie.
+Regionale sociale-huurgegevens worden niet geëxtrapoleerd naar de provincie.
+Alle bedragen zijn nominaal; de inkomens van 2025 zijn voorlopig.
+
+## Data voorbereiden en controleren
+
+De koppelsleutel is regiocode plus jaar. De koopsom is een gemiddelde;
+het besteedbare jaarinkomen is een mediaan. De bron rapporteert inkomens in
+duizenden euro's. Ontbrekende waarden worden niet ingevuld. De volledige
+bronreconstructie en SQL-controle staan in `onderzoek.Rmd` en de R-scripts.
+
+```{r data-controle}
+# Koppel de twee onafhankelijke CBS-extracten aan het regiopanel.
+price_income <- panel |>
+  select(RegioS, Gemeente, year) |>
+  left_join(prices, by = c("RegioS", "year")) |>
+  left_join(incomes, by = c("RegioS", "year")) |>
+  mutate(
+    income_eur = 1000 * income_k,
+    ratio = if_else(income_eur > 0, price / income_eur, NA_real_)
+  )
+stopifnot(
+  nrow(price_income) == 506L,
+  !anyDuplicated(select(price_income, RegioS, year))
+)
+check_equal(price_income$ratio, panel[["Prijs/inkomen"]])
+check_equal(arrange(price_income, RegioS, year)$ratio, sql_ratio$ratio)
+quality <- price_income |>
+  summarise(
+    `Regio-jaarrecords` = n(),
+    `Dubbele sleutels` = sum(duplicated(paste(RegioS, year))),
+    `Ontbrekende koopsom` = sum(is.na(price)),
+    `Ontbrekende ratio` = sum(is.na(ratio)),
+    `Beschikbare ratio` = sum(!is.na(ratio))
+  )
+report_table(quality, "Tabel 1. Kwaliteitscontrole van het kernpanel.", 0)
+```
+
+De ontbrekende historische koopsommen hebben betrekking op Gooise Meren en
+Dijk en Waard, gemeenten die nog niet in alle historische jaren bestonden.
+Er is geen correctie voor gemeentelijke herindelingen. SQL en R leveren voor
+de prijs-inkomensratio dezelfde uitkomst, inclusief ontbrekende waarden.
+
+# Koopmarkt: prijsdruk en regionale verschillen
+
+```{r ratio-trend, fig.cap="Figuur 1. Koopsom gedeeld door mediaan besteedbaar jaarinkomen. Bron: CBS 83625NED en 86380NED."}
+trend <- price_income |>
+  filter(RegioS %in% c("PV27", "NL01"), !is.na(ratio))
+
+ggplot(trend, aes(year, ratio, colour = Gemeente)) +
+  geom_line(linewidth = 1.15) +
+  geom_point(size = 2) +
+  scale_colour_manual(values = c(Nederland = gold,
+                                 `Noord-Holland` = blue)) +
+  scale_x_continuous(breaks = seq(2015, 2025, 2)) +
+  scale_y_continuous(labels = label_nl) +
+  labs(x = NULL, y = "Koopsom / jaarinkomen (×)", colour = NULL) +
+  exam_theme()
+```
+
+De verhouding in Noord-Holland stijgt van
+`r fmt(nh_2015[["Prijs/inkomen"]])` in 2015 naar
+`r fmt(nh_2025[["Prijs/inkomen"]])` in 2025. De gemiddelde koopsom nam met
+`r fmt(nh_2025[["Koopsomgroei sinds 2015 (%)"]])`% toe, tegenover
+`r fmt(nh_2025[["Inkomensgroei sinds 2015 (%)"]])`% groei van het mediane
+besteedbare inkomen. Deze vergelijking beschrijft prijsdruk, niet het aantal
+jaren dat een huishouden werkelijk moet sparen. Veranderende woningmix en
+inflatie zijn niet gecorrigeerd.
+
+```{r benchmark}
+benchmark <- price_income |>
+  filter(RegioS %in% c("PV27", "NL01"), year %in% c(2015, 2025)) |>
+  arrange(Gemeente, year) |>
+  transmute(
+    Regio = Gemeente, Jaar = as.character(year),
+    `Gemiddelde koopsom (€)` = fmt(price, 0),
+    `Mediaan inkomen (€)` = fmt(income_eur, 0),
+    `Ratio (×)` = ratio
+  )
+report_table(benchmark, "Tabel 2. Ontwikkeling ten opzichte van Nederland.")
+```
+
+```{r gemeenten, fig.height=5.8, fig.cap="Figuur 2. De zes laagste en zes hoogste ratio's van de 44 gemeenten; de stippellijn is Nederland. Bron: CBS 83625NED en 86380NED."}
+municipal_2025 <- price_income |>
+  filter(year == 2025, grepl("^GM", RegioS), !is.na(ratio))
+stopifnot(nrow(municipal_2025) == 44L)
+extremes <- bind_rows(
+  slice_min(municipal_2025, ratio, n = 6, with_ties = FALSE),
+  slice_max(municipal_2025, ratio, n = 6, with_ties = FALSE)
+) |>
+  mutate(
+    Gemeente = reorder(Gemeente, ratio),
+    groep = if_else(ratio > nl_2025[["Prijs/inkomen"]],
+                    "Boven Nederland", "Onder Nederland")
+  )
+
+ggplot(extremes, aes(ratio, Gemeente, fill = groep)) +
+  geom_col(width = 0.7) +
+  geom_vline(xintercept = nl_2025[["Prijs/inkomen"]],
+             linetype = "dashed", colour = "#4B5563") +
+  geom_text(aes(label = fmt(ratio)), hjust = -0.15, size = 3.5) +
+  scale_fill_manual(values = c(`Boven Nederland` = blue,
+                               `Onder Nederland` = teal)) +
+  scale_x_continuous(labels = label_nl,
+                     expand = expansion(mult = c(0, 0.14))) +
+  labs(x = "Koopsom / jaarinkomen (×)", y = NULL, fill = NULL) +
+  exam_theme()
+```
+
+De laagste ratio ligt in Den Helder (ongeveer 7,0), de hoogste in Blaricum
+(ongeveer 16,9). Amsterdam ligt rond 15,1. Een hoge ratio betekent niet dat
+alle woningen in die gemeente duurder zijn voor ieder huishouden. Lokale
+woningmix, inkomensverdeling en toegankelijkheid van specifieke woningen
+kunnen sterk afwijken van de gemeentelijke gemiddelden.
+
+```{r transacties, fig.cap="Figuur 3. Jaarmutaties 2025 in prijsindex en transacties. Bron: CBS/Kadaster, 22 januari 2026."}
+market_change <- transactions |>
+  select(region, Prijsindex = price_index_yoy_pct,
+         Transacties = transactions_yoy_pct) |>
+  pivot_longer(-region, names_to = "indicator", values_to = "growth")
+
+ggplot(market_change, aes(region, growth, fill = indicator)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+  scale_fill_manual(values = c(Prijsindex = blue, Transacties = teal)) +
+  scale_y_continuous(labels = label_pct) +
+  labs(x = NULL, y = "Jaarmutatie", fill = NULL) +
+  exam_theme()
+```
+
+In Noord-Holland steeg de prijsindex in 2025 met 6,1% en het aantal
+transacties met 14,1%. De prijsindex is een andere indicator dan de gemiddelde
+koopsom. Meer transacties bewijzen niet dat de betaalbaarheid voor individuele
+kopers is verbeterd.
+
+# Huishoudtypen en vrije huur
+
+## Indicatieve woonlasten
+
+Het rekenmodel vergelijkt een annuïtaire lening van 100% van de provinciale
+gemiddelde koopsom (30 jaar, 3,41% vaste nominale modelrente) met een vrije
+huurwoning van 70 m² tegen het provinciale Q3 2026-tarief. Beide worden gedeeld
+door het mediane besteedbare maandinkomen van elk huishoudtype (2025).
+De modelrente is een vaste aanname; geen actuele hypotheekofferte.
+
+```{r woonlasten, fig.height=5, fig.cap="Figuur 4. Modelwoonlasten als aandeel van het besteedbare inkomen. Bronnen: CBS 86380NED, 83625NED; Pararius Q3 2026."}
+model_price <- nh_2025[["Koopsom (€)"]]
+model_mortgage <- annuity(model_price, annual_rate = 0.0341, years = 30)
+model_rent <- 70 * nh_rent
+household_model <- scenarios |>
+  select(household_type, median_disposable_income_eur) |>
+  mutate(
+    monthly_income = median_disposable_income_eur / 12,
+    Hypotheek = 100 * model_mortgage / monthly_income,
+    `Vrije huur` = 100 * model_rent / monthly_income
+  )
+check_equal(household_model$Hypotheek, scenario_r$mortgage)
+check_equal(household_model$`Vrije huur`, scenario_r$rent)
+model_long <- household_model |>
+  select(household_type, Hypotheek, `Vrije huur`) |>
+  pivot_longer(-household_type, names_to = "vorm", values_to = "quote") |>
+  mutate(household_type = factor(household_type,
+                                levels = rev(scenarios$household_type)))
+
+ggplot(model_long, aes(quote, household_type, fill = vorm)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+  scale_fill_manual(values = c(Hypotheek = blue, `Vrije huur` = teal)) +
+  scale_x_continuous(labels = label_pct) +
+  labs(x = "Aandeel besteedbaar maandinkomen", y = NULL, fill = NULL) +
+  exam_theme()
+```
+
+De berekende maandlast is `r fmt_euro(model_mortgage)` voor de hypotheek en
+`r fmt_euro(model_rent)` voor huur. Bij een alleenstaande gaat het om ongeveer
+97% respectievelijk 68% van het mediane besteedbare inkomen. Bij een paar met
+kinderen is dat circa 33% en 23%. Dit verklaart waarom hetzelfde prijsniveau
+voor verschillende huishoudtypen heel anders kan uitpakken. Het zijn
+scenario's, geen gemeten woonquotes. Belastingen, onderhoud, eigen geld,
+servicekosten en financierings- of huuracceptatieregels ontbreken.
+
+## Vrije huur, actualisatie Q3 2026
+
+```{r vrije-huur, fig.height=4.2, fig.cap="Figuur 5. Gemiddelde prijs per m² per maand, nieuwe verhuringen. Bron: Pararius Huurmonitor Q3 2026, PDF-pagina's 15 en 18."}
+rent_benchmark <- pararius |>
+  filter(metric == "rent_area", period == "2026Q3",
+         category %in% c("Nederland", "Noord-Holland", "Zuid-Holland",
+                         "Utrecht (provincie)", "Drenthe", "Friesland")) |>
+  mutate(category = reorder(category, value))
+
+ggplot(rent_benchmark, aes(value, category)) +
+  geom_col(fill = teal, width = 0.65) +
+  geom_text(aes(label = fmt(value, 2)), hjust = -0.15, size = 3.5) +
+  scale_x_continuous(labels = label_nl,
+                     expand = expansion(mult = c(0, 0.18))) +
+  labs(x = "Euro per m² per maand", y = NULL) +
+  exam_theme()
+```
+
+Het provinciale tarief van € 25,44 per m² ligt boven het landelijke gemiddelde
+van € 20,92. Pararius beschrijft nieuwe vrije-sectorverhuringen binnen zijn
+marktmonitor, niet alle bestaande huurcontracten. De hogere prijs per m² is
+relevant voor woningzoekenden, maar vormt geen gemeentelijke huurindex.
+
+# Sociale huur: regionale toegang
+
+```{r woonservice, fig.cap="Figuur 6. Gepubliceerde slaagkans Woonservice. Bron: Trendmonitor 2025, tabel 1-1, pagina 7."}
+ggplot(ws, aes(year, success_pct)) +
+  geom_line(colour = blue, linewidth = 1.15) +
+  geom_point(colour = blue, size = 2.7) +
+  scale_x_continuous(breaks = 2021:2025) +
+  scale_y_continuous(labels = label_pct, limits = c(0, 10)) +
+  labs(x = NULL, y = "Gepubliceerde slaagkans") +
+  exam_theme()
+```
+
+Woonservice rapporteert in 2025 `r fmt(ws_2025$active, 0)` actieve
+woningzoekenden, `r fmt(ws_2025$allocations_woonservice, 0)` verhuringen en
+5,8% slaagkans. In 2021 was die slaagkans 8,4%. De regionale dekking veranderde
+in 2023; de gepubliceerde indicator wordt daarom niet zelf herberekend als
+simpelweg verhuringen gedeeld door alle actieve woningzoekenden.
+
+```{r svnk, fig.cap="Figuur 7. Slaagkans naar toewijzingsmodel. Bron: SVNK, rapportages 2023 en 2024, tabel 4d."}
+ggplot(svnk, aes(factor(year), published_success_pct, fill = model)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+  scale_fill_manual(values = c(Inschrijftijd = blue, Loting = gold)) +
+  scale_y_continuous(labels = label_pct) +
+  labs(x = NULL, y = "Gepubliceerde slaagkans", fill = NULL) +
+  exam_theme()
+```
+
+In SVNK bedroeg de gepubliceerde slaagkans in 2024 7,4% bij inschrijftijd en
+1,6% bij loting. De systemen hebben verschillende werkgebieden en regels.
+De percentages mogen niet worden samengevoegd of gebruikt als persoonlijke
+kansen. De cijfers maken wel duidelijk dat ook sociale huur een beperkt
+beschikbaar alternatief kan zijn.
+
+# Woningaanbod: vergunningen
+
+```{r vergunningen, fig.height=4.2, fig.cap="Figuur 8. Som van woningbouwvergunningen in 44 gemeenten; steeds kwartaal 1–3. Bron: CBS 83671NED."}
+permit_quarters <- read_extract("cbs_83671_permits.csv") |>
+  filter(grepl("^GM", RegioS), year %in% c(2025, 2026),
+         quarter %in% 1:3, Eigendom == "T001258")
+stopifnot(!anyDuplicated(select(permit_quarters, RegioS, year, quarter)))
+permit_by_municipality <- permit_quarters |>
+  group_by(RegioS, year) |>
+  summarise(
+    complete = n_distinct(quarter) == 3L && all(!is.na(value)),
+    permits = if (complete) sum(value) else NA_real_,
+    .groups = "drop"
+  )
+permit_summary <- permit_by_municipality |>
+  group_by(year) |>
+  summarise(
+    coverage = sum(complete),
+    permits = if (all(complete)) sum(permits) else NA_real_,
+    .groups = "drop"
+  )
+stopifnot(nrow(permit_summary) == 2L, all(permit_summary$coverage == 44L))
+permit_reference <- read_extract("cbs_83671_q1_q3.csv")
+check_equal(permit_summary$permits,
+            c(sum(permit_reference[["2025"]]),
+              sum(permit_reference[["2026"]])))
+permit_2025 <- permit_summary |> filter(year == 2025) |> pull(permits)
+permit_2026 <- permit_summary |> filter(year == 2026) |> pull(permits)
+permit_growth <- 100 * (permit_2026 / permit_2025 - 1)
+
+ggplot(permit_summary, aes(factor(year), permits)) +
+  geom_col(fill = blue, width = 0.55) +
+  geom_text(aes(label = fmt(permits, 0)), vjust = -0.5, size = 4) +
+  scale_y_continuous(labels = label_nl,
+                     expand = expansion(mult = c(0, 0.12))) +
+  labs(x = "Jaar (Q1–Q3)", y = "Vergunde woningen") +
+  exam_theme()
+```
+
+De som stijgt van `r fmt(permit_2025, 0)` naar
+`r fmt(permit_2026, 0)` (+`r fmt(permit_growth)`%). De vergelijking
+gebruikt dezelfde 44 gemeenten en dezelfde drie kwartalen. Dit betreft een
+bevroren 2026-update, geen definitief jaartotaal. Vergunningen kunnen vertraagd
+of niet gerealiseerd worden; een toename garandeert geen dalende prijzen of
+meer betaalbare woningen.
+
+# Conclusie en aanbevelingen
+
+De onderzoeksvraag kan als volgt worden beantwoord: koop is ten opzichte van
+het mediane inkomen duurder geworden, met grote gemeentelijke verschillen.
+Het model laat zien dat vooral alleenstaanden met dezelfde woningprijs hoge
+woonlasten hebben. Vrije huur is in Noord-Holland eveneens relatief duur,
+terwijl de regionale sociale-huurstatistieken wijzen op beperkte toegang.
+De recente groei van het aantal vergunningen is een aanbodsignaal, maar
+zegt nog niets over de feitelijke opleveringen of prijssegmenten.
+
+Voor gemeenten en woningmarktanalisten zijn drie vervolgstappen relevant:
+
+- Volg prijs-inkomensratio's per gemeente en huishoudtype jaarlijks, met een
+  vaste definitie en vergelijkbare geografische afbakening.
+- Volg naast vergunningen ook opleveringen en prijsklassen. Gebruik de
+  gegevens om prioriteiten te bepalen, niet om causaliteit te claimen.
+- Onderzoek de toegang tot sociale huur per verdeelsysteem met vergelijkbare
+  noemers en aanvullende gegevens over woningzoekenden.
+
+## Beperkingen
+
+De ratio combineert een gemiddelde prijs en een mediaan inkomen; dit zijn
+geen gekoppelde microdata. Het model houdt geen rekening met individuele
+financiering, belastingen of huurvoorwaarden. De gegevens zijn nominaal en
+historische gemeentelijke grenzen zijn niet geharmoniseerd. De sociale
+huurbronnen dekken niet heel Noord-Holland; huur- en vergunninggegevens uit
+2026 hebben andere peilperioden dan het kernpanel. Er zijn geen individuele
+uitkomsten naar seksuele oriëntatie. De landelijke ouderkoppelstatistiek en
+gemeentelijke huwelijkscontext blijven daarom in het aanvullende onderzoek,
+zonder individuele of causale interpretatie. Uitkomsten tot 2050 in de atlas
+zijn scenario's, geen statistisch gevalideerde voorspellingen.
+
+# Bronnen en reproduceerbaarheid
+
+```{r bronnen, echo=FALSE, results='asis'}
+source_register <- read.csv("docs/bronnen.csv", fileEncoding = "UTF-8")
+main_sources <- source_register |>
+  filter(bron %in% c("CBS 83625NED", "CBS 86380NED", "CBS 83671NED",
+                    "CBS Kadaster", "Woonservice", "SVNK", "Pararius"))
+for (i in seq_len(nrow(main_sources))) {
+  cat("- [", main_sources$bron[i], "](", main_sources$url[i], "): ",
+      main_sources$onderwerp[i], "; ", main_sources$periode[i], ".\n", sep = "")
+}
+```
+
+De [SVNK-rapportage 2023](https://www.svnk.nl/fileadmin/user_upload/Bestanden_website/01_-_2024_Rapportage_woonruimteverdeling_SVNK_2023_versie_23_april_2024.pdf)
+is eveneens gebruikt. De Pararius-bron is als origineel PDF-bestand
+`data/raw/external/pararius_q3_2026.pdf` meegeleverd.
+
+Exacte regionale bronbestanden: Woonservice Trendmonitor IJmond en
+Zuid-Kennemerland 2025 (tabel 1-1, p. 7), SVNK rapportages 2023 en 2024
+(tabel 4d), Pararius Huurmonitor Q3 2026 (PDF-p. 10, 15 en 18).
+De originele CBS-exports, bronextracten, getranscribeerde tabellen en
+bronregisters zijn in de projectfolder opgenomen. De transcripten zijn
+bevroren broninputs; ze worden niet automatisch uit PDF gegenereerd.
+
+De R-code is via **Code** naast de resultaten zichtbaar. `onderzoek.Rmd`
+bevat het verkennend onderzoek, SQL-vergelijking, validatie en extra grafieken.
+De [uitgebreide interactieve atlas](atlas.html) is een aanvullend resultaat
+(36 figuren en 20 tabellen), geen vereiste voor het lezen van dit hoofdrapport.
+Open `Noord-Holland.Rproj`, installeer zo nodig de pakketten via
+`scripts/00_install_packages.R` en knit `product.Rmd`. De analyse gebruikt
+lokale gegevens en vereist geen netwerkverbinding. Zie `README.md` en
+`docs/methodiek.md` voor de volledige instructie en definities.

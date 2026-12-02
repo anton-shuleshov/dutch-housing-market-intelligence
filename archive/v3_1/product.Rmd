@@ -1,0 +1,636 @@
+---
+title: "Dutch Housing Market Intelligence"
+lang: nl-NL
+subtitle: "Woningprijzen, betaalbaarheid en sociale huur in Nederland"
+author: "Anton Shuleshov | Inholland Academy — Big Data Business Analist"
+date: "Data-editie 25 november 2026 | V3.1"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+    self_contained: true
+---
+
+<style>
+body {line-height: 1.65; font-size: 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #24334a;}
+.main-container {max-width: 1160px !important;}
+h1, h2, h3 {color: #0d2746; font-weight: 700;}
+h1.title {font-size: 38px; letter-spacing: -.025em;}
+h3.subtitle {color: #53718e; font-size: 20px;}
+blockquote {border-left: 4px solid #e6aa58; background: #f9f8f5; padding: 12px 16px;}
+table {font-size: 14px;}
+.kpi-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:22px 0;}
+.kpi {background:#edf4f7; border-top:4px solid #236d8c; padding:16px; border-radius:5px;}
+.kpi strong {display:block;font-size:29px;color:#102a49;line-height:1.2;}
+.kpi small {display:block;color:#465e73;line-height:1.4;margin-top:5px;}
+h1:not(.title) {border-bottom:1px solid #d7e4ea;padding-bottom:9px;margin-top:42px;}
+img {max-width:100%;height:auto;}
+
+</style>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo=FALSE, warning=FALSE, message=FALSE, fig.width=10.5,
+                      fig.height=5.8, out.width='100%', dpi=130)
+library(dplyr)
+library(tidyr)
+library(readr)
+library(ggplot2)
+library(scales)
+source('scripts/03_analysis.R', local=TRUE)
+source('scripts/08_extended_analysis.R', local=TRUE)
+source('scripts/11_pararius_2026.R', local=TRUE)
+
+read_data <- function(name) {
+  path <- file.path('data', 'processed', name)
+  if (!file.exists(path)) stop('Ontbrekend databestand: ', path,
+                                '. Start vanuit de projectmap; zie README.md.')
+  read_csv(path, show_col_types=FALSE)
+}
+prices <- read_data('cbs_municipal_sale_prices.csv')
+income <- read_data('cbs_municipal_income.csv')
+aff <- read_data('cbs_price_to_income_ratio.csv')
+index <- read_data('cbs_national_house_price_index_monthly.csv')
+housing <- read_data('cbs_national_housing_stock_mutations.csv')
+rent <- read_data('cbs_national_rent_increase.csv')
+alloc <- read_data('woonservice_allocations_2025.csv')
+alloc_year <- read_data('woonservice_allocation_yearly_2021_2025.csv')
+permits <- read_data('cbs_municipal_permits.csv')
+pressure <- read_data('woonservice_pressure_2021_2025.csv')
+ownership <- read_data('cbs_ownership_national_2021_2025.csv')
+details <- read_data('woonservice_allocation_details_2025.csv')
+dvi <- read_data('dvi2024_reported_sales.csv')
+
+focus <- c('Amsterdam','Haarlem','Alkmaar','Uitgeest','Heemstede',
+           'Beverwijk','Heemskerk','Velsen','Zandvoort','Bloemendaal')
+accent <- '#1c6d88'
+fmt_euro <- function(x) paste0('€ ',format(round(x),big.mark='.',decimal.mark=',',trim=TRUE))
+latest_prices <- prices |> filter(year == 2025, municipality %in% focus)
+latest_aff <- aff |> filter(year == 2025, municipality %in% focus)
+lowest_ratio <- latest_aff |> slice_min(price_to_income_ratio,n=1,with_ties=FALSE)
+highest_ratio <- latest_aff |> slice_max(price_to_income_ratio,n=1,with_ties=FALSE)
+selected_2025 <- latest_prices |> filter(municipality %in% c('Amsterdam','Haarlem','Alkmaar','Uitgeest')) |>
+  arrange(desc(average_sale_price_eur))
+stopifnot(sum(alloc$total_allocations) == 2666,
+          sum(alloc$offer_model) == 2033,
+          sum(alloc$direct_mediation) == 633,
+          sum(alloc$urgency_total) == 546,
+          all(!is.na(aff$price_to_income_ratio)))
+```
+
+# Managementsamenvatting
+
+De Nederlandse woningmarkt is niet met één indicator te beschrijven. De **gemiddelde verkoopprijs** wordt mede beïnvloed door het type woningen dat in een jaar wordt verkocht. De **prijsindex bestaande koopwoningen** probeert juist de prijsontwikkeling beter te isoleren. Inkomen, huurtoewijzingen en nieuwbouw laten andere dimensies van de woningmarkt zien.
+
+Deze analyse combineert officiële CBS-bulkbestanden, ECB-hypotheekrente, de Pararius-huurmonitor en regionale Woonservice- en SVNK-rapportages. De vergelijking concentreert zich op tien gemeenten, met nadruk op Noord-Holland. De prijs-inkomensverhouding is een **indicatieve verhouding** en geen officiële maatstaf voor hypotheekgeschiktheid. De inkomenscijfers over 2025 zijn bovendien **voorlopig**.
+
+**Belangrijkste bevindingen:** in 2025 liep de indicatieve prijs-inkomensverhouding in de tien geselecteerde gemeenten uiteen van `r sprintf('%.1f',lowest_ratio$price_to_income_ratio)` ( `r lowest_ratio$municipality` ) tot `r sprintf('%.1f',highest_ratio$price_to_income_ratio)` ( `r highest_ratio$municipality` ). In de regio IJmond/Zuid-Kennemerland steeg het aantal actieve woningzoekenden van 23.231 naar 37.594 tussen 2021 en 2025, terwijl de gerapporteerde slaagkans daalde van 8,4% naar 5,8%. De aansluiting van Woonopmaat in 2023 beperkt de vergelijkbaarheid.
+
+> **Kernvraag:** Hoe ontwikkelen prijzen, woonlasten en woningaanbod zich, en welke verschillen in betaalbaarheid, demografie en toegang tot sociale huur bestaan tussen gemeenten en doelgroepen?
+
+```{r executive-kpis, results='asis'}
+kpi_cards()
+```
+
+De vrije-sectorhuur bedroeg landelijk € 1.838 per maand in Q4 2025 (Pararius). De aparte actualisatie voor Q3 2026 toont een gemiddelde maandhuur van `r paste0("€ ", fmt_n(par_value("monthly_rent")))` en een afname van het nieuwe aanbod ten opzichte van Q3 2025. In SVNK daalde de lotingslaagkans van 1,8% in 2023 naar 1,6% in 2024, terwijl het aantal lotingverhuringen op 89 bleef. Woonservice laat zien dat alleenstaanden 53,2% van de verhuringen in 2025 uitmaken. Deze cijfers hebben verschillende populaties en mogen niet als één kans worden geïnterpreteerd.
+
+**Beslispunt:** monitor de prijs-inkomensverhouding, slaagkans en gerealiseerde woningtoevoegingen afzonderlijk. Geen van deze indicatoren kan op zichzelf aantonen dat een maatregel effect heeft.
+
+# Context, definities en databronnen
+
+Dit rapport vergelijkt verschillende datasets op hun eigen schaal en met hun eigen definitie. Het CBS publiceert verkoopprijzen op gemeentelijk niveau; de landelijke prijsindex is hier een afzonderlijke tijdreeks. De regionale Woonservice-cijfers omvatten **Beverwijk, Bloemendaal, Haarlem, Heemskerk, Heemstede, Velsen en Zandvoort**. **Uitgeest valt niet onder deze regionale Woonservice-rapportage**.
+
+Voor de grafieken gebruiken we de periode 2015–2025 waar mogelijk. Ontwikkelingen worden beschreven, zonder onbewezen causale verbanden te claimen.
+
+# Woningprijzen: landelijk en lokaal
+
+## Landelijke prijsindex bestaande koopwoningen
+
+```{r national-index}
+index |> filter(year <= 2025) |>
+  mutate(date=as.Date(paste0(year_month,'-01'))) |>
+  ggplot(aes(date,index_2020_100)) +
+  geom_area(fill='#d9eaf1',alpha=.8) +
+  geom_line(color=accent,linewidth=1) +
+  scale_x_date(date_breaks='2 years',date_labels='%Y') +
+  labs(title='Landelijke ontwikkeling van de huizenprijsindex',
+       subtitle='Bestaande koopwoningen • CBS • index: 2020 = 100',
+       x=NULL,y='Prijsindex',
+       caption='Bron: CBS 85773NED (maandcijfers). Geen gemeentelijke prijsindex.')  +
+  theme_minimal(base_size=13) +
+  theme(plot.title=element_text(face='bold',size=17,color='#102a49'),
+        plot.subtitle=element_text(color='#5e748c',size=11),
+        plot.caption=element_text(color='#6c7f8f',size=9),
+        panel.grid.minor=element_blank(),legend.position='bottom',
+        plot.margin=margin(12,16,16,12))
+```
+
+De index laat de prijsontwikkeling zien, terwijl een gemiddelde verkoopprijs ook van de samenstelling van de verkopen kan afhangen. Daarom worden beide indicatoren niet als onderling verwisselbaar beschouwd.
+
+## Verschillen tussen gemeenten
+
+```{r prices-cities}
+prices |> filter(municipality %in% c('Amsterdam','Haarlem','Alkmaar','Uitgeest','Heemstede')) |>
+  ggplot(aes(year,average_sale_price_eur,color=municipality)) +
+  geom_line(linewidth=1.15) + geom_point(size=1.7) +
+  scale_y_continuous(labels=label_number(prefix='€ ',big.mark='.',decimal.mark=',')) +
+  scale_x_continuous(breaks=seq(2015,2025,2)) +
+  scale_color_manual(values=c('Alkmaar'='#47948f','Amsterdam'='#aa6a50',
+                              'Haarlem'='#29577c','Heemstede'='#c39a3c','Uitgeest'='#916ab4')) +
+  labs(title='Gemiddelde verkoopprijzen per gemeente',
+       subtitle='Bestaande koopwoningen • geselecteerde gemeenten, 2015–2025',
+       x=NULL,y='Gemiddelde verkoopprijs',color=NULL,
+       caption='Bron: CBS 83625NED. Gevoelig voor veranderende samenstelling van verkochte woningen.')  +
+  theme_minimal(base_size=13) +
+  theme(plot.title=element_text(face='bold',size=17,color='#102a49'),
+        plot.subtitle=element_text(color='#5e748c',size=11),
+        plot.caption=element_text(color='#6c7f8f',size=9),
+        panel.grid.minor=element_blank(),legend.position='bottom',
+        plot.margin=margin(12,16,16,12))
+```
+
+```{r summary-prices}
+selected_2025 |>
+  transmute(Gemeente=municipality,
+            `Gemiddelde verkoopprijs (2025)`=fmt_euro(average_sale_price_eur)) |>
+  knitr::kable(caption='Geselecteerde lokale verkoopprijzen, CBS 83625NED')
+```
+
+# Betaalbaarheid: verkoopprijzen ten opzichte van inkomens
+
+De hier gebruikte indicator deelt de gemiddelde gemeentelijke verkoopprijs door het **mediaan besteedbaar jaarinkomen van particuliere huishoudens** in dezelfde gemeente. Dit is een verkennende vergelijking, **geen hypotheekberekening, huurquote of individuele koopkrachtmeting**. Kopers zijn niet noodzakelijk representatief voor alle huishoudens in de betreffende gemeente.
+
+```{r affordability-2025, fig.height=6.3}
+plot_benchmark()
+```
+
+Van de geselecteerde gemeenten is de verhouding in 2025 het laagst in **`r lowest_ratio$municipality`** (`r sprintf('%.1f',lowest_ratio$price_to_income_ratio)` keer) en het hoogst in **`r highest_ratio$municipality`** (`r sprintf('%.1f',highest_ratio$price_to_income_ratio)` keer). Een hoge verhouding suggereert dat de gemiddelde verkoopprijs relatief hoog is ten opzichte van het mediane huishoudinkomen; de indicator vertelt niet wie de woningen daadwerkelijk koopt.
+
+## Prijs en inkomen op dezelfde schaal
+
+```{r indexed-growth, fig.height=5.2}
+plot_growth()
+```
+
+Landelijk steeg de gemiddelde verkoopprijs van `r fmt_euro(nl15$average_sale_price_eur)` in 2015 naar `r fmt_euro(nl25$average_sale_price_eur)` in 2025 (+`r round(100*(nl25$average_sale_price_eur/nl15$average_sale_price_eur-1),1)`%). Het mediane besteedbare huishoudinkomen steeg in dezelfde periode met `r round(100*(nl25$median_disposable_income_eur/nl15$median_disposable_income_eur-1),1)`%. De relatieve prijsdruk nam dus toe, hoewel deze verhouding sinds 2022 landelijk weer is gedaald. Alle bedragen zijn nominaal.
+
+## Regionale ontwikkeling en referentie
+
+```{r heatmap, fig.height=6.8}
+plot_heatmap()
+```
+
+De landelijke verhouding van 9,7 in 2025 is een referentie, geen wettelijke grens. Haarlem en Amsterdam liggen erboven, Uitgeest en Alkmaar eronder. Uitgeest laat tegelijk een verslechtering zien ten opzichte van 2022; een gunstigere positie in 2025 betekent dus niet automatisch een gunstige ontwikkeling.
+
+# Huurmarkt en eigendom
+
+```{r ownership, fig.height=5}
+ownership |>
+  transmute(year, Koop=100*owner_occupied/total_stock,
+            Corporatie=100*corporations/total_stock,
+            `Overige huur`=100*(rental_total-corporations)/total_stock,
+            Onbekend=100*unknown/total_stock) |>
+  pivot_longer(-year,names_to='type',values_to='share') |>
+  ggplot(aes(factor(year),share,fill=type)) + geom_col(width=.72) +
+  scale_fill_manual(values=c(Koop='#29577c',Corporatie='#47948f',`Overige huur`='#e4a553',Onbekend='#b5bdc6')) +
+  labs(title='Eigendom van de Nederlandse woningvoorraad',subtitle='Peildatum 1 januari • selectie uit CBS 86286NED, publicatie juli 2026',x=NULL,y='Aandeel van voorraad (%)',fill=NULL,caption='Bron: CBS 86286NED. Corporatiebezit is niet hetzelfde als gereguleerde sociale huur.') +
+  theme_minimal(base_size=12) + theme(legend.position='bottom')
+```
+
+Het aandeel corporatiewoningen in de totale voorraad in 2025 bedraagt circa **`r round(100*ownership$corporations[ownership$year==2025]/ownership$total_stock[ownership$year==2025],1)`%**. De gegevens zijn een landelijke StatLine-CSV-export, geen volledige regionale download. CBS rondt aantallen af; kleine somverschillen zijn mogelijk.
+
+```{r ownership-donut, fig.height=5.0}
+plot_ownership()
+```
+
+De landelijke export bevat ook de peildatum 1 januari 2026. De hoofdvergelijking blijft 2025 zodat prijs- en inkomensjaren aansluiten; de laatste voorraadstand is afzonderlijk weergegeven. Corporatiebezit is geen directe meting van gereguleerde huur.
+
+De nationale huurverhoging inclusief harmonisatie bedroeg in 2026 4,4%, tegenover 4,9% in 2025 (CBS 83163NED). Dit is geen huurprijsniveau.
+
+```{r rent-trend, fig.height=4.6}
+rent |> filter(year<=2026) |> mutate(measure=recode(measure,incl_harmonisation='Inclusief harmonisatie',excl_harmonisation='Exclusief harmonisatie')) |>
+  ggplot(aes(year,rent_increase_pct,color=measure)) + geom_line(linewidth=1) + geom_point() +
+  scale_color_manual(values=c('Inclusief harmonisatie'='#29577c','Exclusief harmonisatie'='#c18d45')) +
+  labs(title='Jaarlijkse huurprijsontwikkeling',x=NULL,y='Huurverhoging (%)',color=NULL,caption='Bron: CBS 83163NED. Geen maandelijkse huurprijs in euro.') +
+  theme_minimal(base_size=12) + theme(legend.position='bottom')
+```
+
+# Sociale huur: regionale toewijzingen
+
+Woonservice rapporteert voor IJmond/Zuid-Kennemerland in 2025 **2.666 verhuringen**, waarvan **2.033 via het aanbodmodel** en **633 via directe bemiddeling**. Dit zijn aantallen **toewijzingen**, geen voorraad woningen en geen uniek aantal woningzoekenden.
+
+## Aanbodmodel versus bemiddeling
+
+```{r housing-allocations}
+alloc |>
+  select(municipality,offer_model,direct_mediation) |>
+  pivot_longer(-municipality,names_to='route',values_to='n') |>
+  mutate(route=recode(route,offer_model='Aanbodmodel',direct_mediation='Bemiddeling'),
+         municipality=factor(municipality,levels=alloc$municipality)) |>
+  ggplot(aes(municipality,n,fill=route)) +
+  geom_col(width=.75) +
+  scale_fill_manual(values=c('Aanbodmodel'='#236d8c','Bemiddeling'='#e4a553')) +
+  labs(title='Hoe worden sociale huurwoningen toegewezen?',
+       subtitle='Aantal verhuringen per gemeente, 2025',
+       x=NULL,y='Aantal verhuringen',fill=NULL,
+       caption='Bron: Woonservice Trendmonitor 2025, tabel 4-2, p. 24. Uitgeest valt buiten deze regio.') +
+  theme_minimal(base_size=13) +
+  theme(axis.text.x=element_text(angle=30,hjust=1)) +
+  theme(plot.title=element_text(face='bold',size=17,color='#102a49'),
+        plot.subtitle=element_text(color='#5e748c',size=11),
+        plot.caption=element_text(color='#6c7f8f',size=9),
+        panel.grid.minor=element_blank(),legend.position='bottom',
+        plot.margin=margin(12,16,16,12))
+```
+
+```{r rings, fig.height=5.2}
+plot_rings()
+```
+
+De drie ringen hebben ieder dezelfde noemer (2.666 verhuringen). Ze tonen afzonderlijke kenmerken en mogen niet worden opgeteld: statushouders in deze bron zijn onderdeel van urgente bemiddeling.
+
+## Urgentie en andere voorrangsregels
+
+In 2025 telt de rapportage **546 urgente toewijzingen** (via aanbodmodel of bemiddeling), op een totaal van 2.666 verhuurde woningen. Het percentage verschilt per gemeente. **Statushouders** zijn een doelgroep en **bemiddeling** een toewijzingsroute: dit zijn geen rechtstreeks vergelijkbare of automatisch optelbare categorieën.
+
+```{r urgency-share}
+alloc |>
+  mutate(urgency_share=100*urgency_total/total_allocations,
+         municipality=reorder(municipality,urgency_share)) |>
+  ggplot(aes(municipality,urgency_share)) +
+  geom_col(fill='#c18d45',width=.68) +
+  geom_text(aes(label=paste0(round(urgency_share),'%')),hjust=-.2,fontface='bold',size=3.7) +
+  coord_flip(clip='off') +
+  expand_limits(y=45) +
+  labs(title='Aandeel verhuringen aan urgente woningzoekenden',
+       subtitle='Urgentie via aanbodmodel én bemiddeling, 2025',
+       x=NULL,y='Percentage van alle verhuringen',
+       caption='Bron: Woonservice Trendmonitor 2025, tabel 4-3, p. 24.')  +
+  theme_minimal(base_size=13) +
+  theme(plot.title=element_text(face='bold',size=17,color='#102a49'),
+        plot.subtitle=element_text(color='#5e748c',size=11),
+        plot.caption=element_text(color='#6c7f8f',size=9),
+        panel.grid.minor=element_blank(),legend.position='bottom',
+        plot.margin=margin(12,16,16,12))
+```
+
+## Woningzoekenden en druk op de markt
+
+```{r demand, fig.height=5}
+pressure |> select(year,registered,active) |>
+  pivot_longer(-year,names_to='type',values_to='n') |>
+  mutate(type=recode(type,registered='Ingeschreven',active='Actief')) |>
+  ggplot(aes(year,n,color=type)) + geom_line(linewidth=1.1) + geom_point(size=2) +
+  scale_x_continuous(breaks=2021:2025) +
+  scale_y_continuous(labels=label_number(big.mark='.',decimal.mark=',')) +
+  scale_color_manual(values=c(Ingeschreven='#29577c',Actief='#47948f')) +
+  labs(title='Meer woningzoekenden in het regionale systeem',x=NULL,y='Woningzoekenden',color=NULL,caption='Bron: Woonservice 2025, tabel 1-1, p. 7. Woonopmaat aangesloten in 2023.') +
+  theme_minimal(base_size=12) + theme(legend.position='bottom')
+```
+
+De door Woonservice gerapporteerde slaagkans (advertentiegebonden; niet zelf herberekend uit alle verhuringen) daalde van **8,4% in 2021 naar 5,8% in 2025**. In 2025 bedroeg de gemiddelde inschrijftijd voor reguliere geslaagde zoekers 7,2 jaar en de zoektijd 4,4 jaar. Dit zijn historische gemiddelden, geen voorspelling voor een nieuwe inschrijving. Het systeem en de dekking veranderden in 2023.
+
+```{r pressure-table}
+pressure |> select(Jaar=year, Actieven=active, Reacties=responses, `Slaagkans (%)`=success_pct, `Inschrijftijd (jaar)`=registration_years, `Zoektijd (jaar)`=search_years) |> knitr::kable(caption='Woonservice, tabel 1-1, p. 7')
+```
+
+```{r pressure-detail, fig.height=6.1}
+plot_pressure()
+```
+
+Tussen 2024 en 2025 — na de aansluiting van Woonopmaat — steeg het aantal actieven met `r round(100*(pressure$active[pressure$year==2025]/pressure$active[pressure$year==2024]-1),1)`%, terwijl het aantal verhuringen daalde met `r round(100*(1-pressure$allocations_region[pressure$year==2025]/pressure$allocations_region[pressure$year==2024]),1)`%. Reacties per advertentie stegen van `r round(pressure$responses[pressure$year==2024]/pressure$advertisements[pressure$year==2024])` naar `r round(pressure$responses[pressure$year==2025]/pressure$advertisements[pressure$year==2025])`. Dit zijn reacties, geen unieke huishoudens per woning.
+
+## Toewijzingscategorieën
+
+```{r categories, fig.height=5.5}
+details |> group_by(category) |> summarise(n=sum(allocations),.groups='drop') |>
+  filter(n>0) |> slice_max(n,n=10,with_ties=FALSE) |>
+  ggplot(aes(reorder(category,n),n)) + geom_col(fill='#236d8c') +
+  geom_text(aes(label=n),hjust=-.12,size=3) + coord_flip(clip='off') +
+  expand_limits(y=1900) + labs(title='Tien meest voorkomende toewijzingscategorieën',x=NULL,y='Verhuringen',caption='Bron: Woonservice, tabel 4-2, p. 24. Niet alle categorieën zijn afgebeeld.') + theme_minimal(base_size=11)
+```
+
+## Verschillen naar doelgroep en huurklasse
+
+Volgens Woonservice (p. 14–15) daalde het aandeel verhuringen tot en met de lage aftoppingsgrens van 67% in 2021 naar 55% in 2025. De grens in 2025 was € 682,96; de grenzen veranderen per jaar. Alleenstaanden vertegenwoordigen volgens de bron 51–59% van verhuringen over 2021–2025; tweepersoonshuishoudens 14–20% en gezinnen met kinderen 16–20%. Dit zijn gerapporteerde bandbreedtes, geen afzonderlijke cijfers voor 2025 of kansen per doelgroep. De exacte lotingsaantallen zijn niet apart beschikbaar in deze Woonservice-tabel. De afzonderlijke SVNK-analyse hieronder bevat wel lotingcijfers.
+
+**Broncontrole:** tabel 2-6 noemt 553 urgente verhuringen en 171 via het aanbodmodel, terwijl de gemeentelijke detailtabel 4-3 respectievelijk 546 en 164 geeft. Wij kiezen consequent voor tabel 4-3; de zeven gemeentelijke totalen sluiten daarop aan. Ook verschilt regulier via inschrijfduur tussen tabel 2-2 (1.696) en tabel 4-2 (1.702); voor categorieanalyses gebruiken wij uitsluitend tabel 4-2. De oorzaak van de verschillen is niet vastgesteld.
+
+## Verschillende perspectieven
+
+Het aantal verhuringen zegt niet hoeveel kans een individuele woningzoekende heeft. Ook **inschrijfduur**, **zoekduur** en **slaagkans** hebben verschillende definities. Het Woonservice-rapport beschrijft bovendien een systeemwijziging door de aansluiting van Woonopmaat in 2023. Jaarcijfers kunnen daardoor niet zonder toelichting als volledig vergelijkbare cohorten worden gezien.
+
+# Nieuwbouw en ontwikkeling van de woningvoorraad
+
+```{r construction-national}
+housing |> filter(metric %in% c('new_construction','demolition'),year>=2015) |>
+  mutate(metric=recode(metric,new_construction='Nieuwbouw',demolition='Sloop')) |>
+  ggplot(aes(year,value,color=metric)) +
+  geom_line(linewidth=1.2) + geom_point(size=1.6) +
+  scale_y_continuous(labels=label_number(big.mark='.',decimal.mark=',')) +
+  scale_color_manual(values=c('Nieuwbouw'='#266f85','Sloop'='#d09b53')) +
+  labs(title='Nieuwbouw en sloop van woningen in Nederland',
+       subtitle='Aantal woningen per jaar • nationale reeks',x=NULL,y='Aantal woningen',color=NULL,
+       caption='Bron: CBS 82235NED. Bouwvergunningen zijn iets anders dan gereedgekomen woningen.')  +
+  theme_minimal(base_size=13) +
+  theme(plot.title=element_text(face='bold',size=17,color='#102a49'),
+        plot.subtitle=element_text(color='#5e748c',size=11),
+        plot.caption=element_text(color='#6c7f8f',size=9),
+        panel.grid.minor=element_blank(),legend.position='bottom',
+        plot.margin=margin(12,16,16,12))
+```
+
+De nationale woningbouwcijfers hebben een andere geografische schaal dan de gemeentelijke verkoopprijzen. Directe causale conclusies over één gemeente zijn daarom niet gerechtvaardigd.
+
+## Vergunde woningen in de geselecteerde gemeenten
+
+```{r permits, fig.height=6.8}
+plot_permits()
+```
+
+Vergunningen kunnen sterk schommelen door enkele grote projecten. Alleen volledige kalenderjaren met vier numerieke kwartalen worden getoond; Haarlem 2021 en 2022 ontbreken daarom. 2025 bevat voorlopige waarden. Een vergunning is geen garantie voor oplevering. Vergelijk de aantallen niet als bouwintensiteit zonder een gemeentelijke voorraad- of bevolkingsnoemer.
+
+## Verkoop door woningcorporaties: verkennende dVi-informatie
+
+Het dVi-werkboek 2024 bevat in het blad *Gemeente mutaties* aantallen verkoop aan toekomstige bewoners en verkoop aan overigen. Voor tien gemeenten zijn de expliciet ingevulde aantallen voor zelfstandige woonruimte van toegelaten instellingen (DAEB J en N) opgeteld. Blanco velden zijn niet als nul geïnterpreteerd. De categorie toekomstige bewoners is **niet gelijk aan zittende huurders**.
+
+```{r dvi-table}
+dvi |> select(Gemeente=municipality, `Verkoop toekomstige bewoners (ingevuld)`=sales_future_residents_reported, `Verkoop overigen (ingevuld)`=sales_other_reported, `Bronregels`=source_rows) |> knitr::kable(caption='dVi2024, Gemeente mutaties; NA = geen numerieke cel in de selectie')
+```
+
+# Financiering en woonlasten
+
+Een gemiddelde verkoopprijs zegt nog niet wat een huishouden maandelijks betaalt. De ECB-reeks betreft nieuwe woningleningen in Nederland, niet de rente op de gehele uitstaande hypotheekvoorraad. De analyse houdt de looptijd constant op 30 jaar en gebruikt een annuïtaire lening ter hoogte van de gemiddelde verkoopprijs. De jaarrente is het rekenkundig gemiddelde van twaalf maandpercentages.
+
+```{r mortgage-rates}
+plot_rates()
+```
+
+```{r mortgage-costs}
+plot_mortgage()
+```
+
+```{r mortgage-scenario-table}
+mortgage_scenario |> filter(year==2025,municipality %in% c(focus,'Nederland')) |>
+  arrange(desc(monthly_payment)) |> transmute(Gemeente=municipality, `Koopprijs (€)`=round(average_sale_price_eur), `Rente (%)`=round(rate_pct,2), `Bruto maandlast (€)`=round(monthly_payment), `Maandlast / besteedbaar inkomen (%)`=round(payment_to_income_pct,1)) |> knitr::kable(caption='Modelmatige vergelijking voor 2025: 100% financiering, 30 jaar, geen persoonlijke leencapaciteit.')
+```
+
+De modelmatige landelijke maandlast bedraagt `r fmt_euro(mortgage_scenario$monthly_payment[mortgage_scenario$year==2025 & mortgage_scenario$municipality=='Nederland'])` in 2025 tegenover `r fmt_euro(mortgage_scenario$monthly_payment[mortgage_scenario$year==2015 & mortgage_scenario$municipality=='Nederland'])` in 2015. Dit combineert prijs- en rente-effecten, maar geen hypotheekrenteaftrek, eigen geld, onderhoud, bijkomende kosten of inkomensnormen. Het besteedbare inkomen van alle huishoudens is geen toetsinkomen voor een hypotheek.
+
+## Vrije-sectorhuur in euro's
+
+```{r rent-level,fig.height=6}
+plot_rent_level()
+```
+
+De gemiddelde maandhuur van de in de monitor afgemelde vrije-sectorwoningen bedroeg landelijk **€ 1.838** in het vierde kwartaal van 2025. De prijs per m² in Amsterdam is € 28,68, in Haarlem € 22,52 en in Noord-Holland € 25,26. De selectie van Pararius/Huurwoningen.nl betreft aangeboden en afgemelde woningen, niet alle huurders of alle particuliere verhuurders.
+
+```{r rent-scenario}
+market_rent |> filter(area %in% c('Nederland','Noord-Holland','Amsterdam','Haarlem')) |> transmute(Gebied=area, `Prijs per m²`=eur_per_m2_month, `50 m² (€)`=round(50*eur_per_m2_month), `70 m² (€)`=round(70*eur_per_m2_month), `90 m² (€)`=round(90*eur_per_m2_month)) |> knitr::kable(caption='Indicatieve huur bij vaste oppervlakte: prijs per m² × oppervlakte; geen gemeten lokale gemiddelde maandhuur.')
+```
+
+Het verschil in de scenario's helpt een gelijke oppervlakte te vergelijken. Het kan niet als een gemeten huurquote of een voorspelde huurprijs voor een individueel huis worden gebruikt.
+
+# Regionale woonbehoefte en demografie
+
+Nederland telde op 1 januari 2025 `r fmt_n(nl_population$population)` inwoners: `r fmt_n(nl_population$men)` mannen en `r fmt_n(nl_population$women)` vrouwen. De gemeentelijke cijfers hieronder betreffen de bevolking en particuliere huishoudens, **niet** de geslachtsverdeling van woningzoekenden of geslaagde huurders. De twee regionale woonruimteverdelingsrapporten bevatten daarvoor geen gecontroleerde uitsplitsing. Aantallen uit CBS zijn soms afgerond.
+
+```{r gender-overview,fig.height=5.6}
+plot_gender()
+```
+
+```{r households-map-table}
+demography |> arrange(municipality) |> transmute(Gemeente=municipality, Inwoners=population,Mannen=men,Vrouwen=women,Huishoudens=households,Eenpersoons=single, `Meerpersoons zonder kind`=without_children, `Meerpersoons met kind`=with_children) |> knitr::kable(caption='CBS 86165NED, 2025. Meerpersoonshuishoudens met kinderen zijn niet uitsluitend echtparen.')
+```
+
+```{r household-mix,fig.height=6}
+plot_household_mix()
+```
+
+```{r age-mix,fig.height=6}
+plot_population_age()
+```
+
+De aandelen eenpersoonshuishoudens en 65-plussers zijn relevante signalen voor de gewenste woningmix, maar vormen geen directe meting van vraag naar sociale huur of behoefte aan zorgwoningen. Beleidskeuzes moeten ook op inkomen, daadwerkelijke zoekvraag en woningtype worden gebaseerd.
+
+## Gemeentelijke woningvoorraad en WOZ
+
+```{r local-ownership,fig.height=6}
+plot_stock()
+```
+
+```{r local-woz,fig.height=5.7}
+plot_woz()
+```
+
+De WOZ-waarde in de CBS-editie 2025 heeft als waardepeildatum 1 januari 2024; deze is niet hetzelfde als de gemiddelde verkoopprijs in 2025. De gemeentelijke eigendomspercentages vullen de landelijke voorraadstatistiek aan. Corporatiebezit omvat niet uitsluitend gereguleerde huur.
+
+## Geografische verschillen
+
+```{r map-aff,fig.height=7}
+plot_map('price_to_income_ratio','Relatieve betaalbaarheid in Noord-Holland','Gemiddelde verkoopprijs / mediaan besteedbaar huishoudinkomen, 2025','Prijs/inkomen')
+```
+
+```{r map-stock,fig.height=7}
+plot_map('corporation_pct','Corporatiebezit in de geselecteerde gemeenten','Aandeel van de woningvoorraad, CBS 2025','Aandeel (%)')
+```
+
+De kaarten gebruiken officiële gemeentecodes als koppelsleutel; grijze gebieden zijn niet onderzocht. De gemeentegrenzen zijn vastgezet op 2025. Het is geen kaart van heel Noord-Holland met volledige prijsgegevens.
+
+```{r permits-intensity,fig.height=5.7}
+plot_build_intensity()
+```
+
+De relatieve bouwindicator maakt grote en kleine gemeenten beter vergelijkbaar. Een vergunning is echter geen oplevering en de voorraad is een standcijfer; deze grafiek is geen tekortberekening.
+
+# Sociale huur: wie krijgt een woning?
+
+## Huishoudtype en leeftijd in Woonservice
+
+```{r ws-household,fig.height=5.7}
+plot_ws_household()
+```
+
+Van de 2.666 verhuringen betreft `r fmt_n(ws_hh$lettings[ws_hh$household=='Alleenstaand'])` een alleenstaande (53,2%), 529 een tweepersoonshuishouden en 217 een onbekend huishoudtype. De samenstelling betreft gerealiseerde verhuringen; om de slaagkans per huishoudtype te bepalen zijn ook aantallen actieve woningzoekenden per overeenkomstige categorie nodig. Het aandeel alleenstaanden in de verhuringen mag niet worden geïnterpreteerd als een kans van 53,2%.
+
+```{r ws-family-rings,fig.height=4.4}
+with_children_types <- c('Eenoudergezin','Gezin 1 kind','Gezin meerdere kinderen','Meerpersoons met kinderen')
+z <- tibble(group=c('Alleenstaand','2-persoons','Met kinderen'),value=c(sum(ws_hh$lettings[ws_hh$household=='Alleenstaand']),sum(ws_hh$lettings[ws_hh$household=='2-persoons']),sum(ws_hh$lettings[ws_hh$household %in% with_children_types])),total=sum(ws_hh$lettings))
+ring_plot(z,'Drie huishoudtypen in de sociale verhuur','Elk paneel heeft dezelfde noemer; overig en onbekend niet als aparte ring','Bron: Woonservice 2025, figuur 2-3 p.15. Met kinderen = vier gepubliceerde categorieën samen.')
+```
+
+```{r ws-age,fig.height=5.2}
+plot_ws_age()
+```
+
+De aantallen in figuur 2-2 tellen op tot 2.639 en niet 2.666. Daarom wordt de leeftijdsfiguur als aparte gepubliceerde populatie weergegeven. De oorzaak van het verschil van 27 is niet vastgesteld; er zijn geen aantallen bijgeschat.
+
+# Noord-Kennemerland: SVNK en Uitgeest
+
+Uitgeest valt onder Sociale Verhuurders Noord-Kennemerland (SVNK), niet onder Woonservice IJmond/Zuid-Kennemerland. Het SVNK-gebied omvat Alkmaar, Bergen, Castricum, Dijk en Waard, Heiloo en Uitgeest. Regionale cijfers zijn apart gehouden; vooral de definities van slaagkans verschillen.
+
+## Uitgeest: inschrijfduur, loting, voorrang en bemiddeling
+
+```{r uitgeest-routes}
+plot_uitgeest()
+```
+
+In Uitgeest waren 62 verhuringen in 2023 en 139 in 2024. Hiervan waren respectievelijk 1 en 3 lotingen. De SVNK-jaarrapportage vermeldt voor 2024 74 nieuwbouwverhuringen in Uitgeest; een groot project kan een klein gemeentetotaal sterk beïnvloeden. In 2025 zijn de 14 sociale huurwoningen in project De Molenhof opgeleverd; dit is geen gemeentelijk jaartotaal.
+
+```{r svnk-municipal-history}
+svnk_let |> filter(municipality %in% c('Uitgeest','Heiloo','Castricum','Bergen')) |> ggplot(aes(year,lettings,color=municipality))+geom_line(linewidth=1)+geom_point(size=2)+scale_x_continuous(breaks=2020:2024)+labs(title='Verhuringen in vier SVNK-gemeenten',x=NULL,y='Verhuringen',color=NULL,caption='Bron: SVNK jaarrapportages 2023/2024, tabel 4b.')+report_theme()
+```
+
+## Loting: deelnemers, aanbod en slaagkans
+
+```{r lottery-comparison}
+plot_svnk_lottery()
+```
+
+```{r lottery-table}
+svnk_lot |> transmute(Jaar=year,Model=model,Verhuringen=lettings,Actieven=active_seekers, `Slaagkans (%)`=published_success_pct, `Reacties per advertentie`=mean_responses_per_ad) |> knitr::kable(caption='SVNK 2023–2024, tabel 4d en figuur 4f.')
+```
+
+In 2024 bleven er 89 lotingverhuringen, terwijl het aantal actieve lotingzoekers van 4.923 naar 5.431 steeg. De gepubliceerde slaagkans daalde van 1,8% naar 1,6%. Dit is een regionale jaarindicator per model; deelnemers aan modellen kunnen overlappen. Het is geen kans op één advertentie of voor één persoon met specifieke kenmerken. De inschrijftijdcategorie in tabel 4d is breder dan de reguliere route in tabel 4e.
+
+## Leeftijd en huishoudgrootte: vergelijking van kansen
+
+```{r svnk-age}
+plot_svnk_age()
+```
+
+```{r svnk-household,fig.height=5}
+plot_svnk_hh()
+```
+
+In 2024 was de gepubliceerde slaagkans bij 75-plussers 22,1% tegenover 6,9% bij 18–22-jarigen. Eenpersoonshuishoudens vertegenwoordigen 63% van verhuringen, maar de slaagkans is 8,9%. Hogere kansen in kleine groepen mogen niet als stabiele individuele voorspelling worden gelezen.
+
+## Statushouders en bijzondere bemiddeling
+
+```{r svnk-statusholders}
+svnk_status |> ggplot(aes(municipality,lettings,fill=factor(year)))+geom_col(position='dodge')+coord_flip()+scale_fill_manual(values=c('2023'=blue,'2024'=teal))+labs(title='Verhuringen aan vergunninghouders',subtitle='Woningen, niet aantal personen; SVNK 2023–2024',x=NULL,y='Verhuringen',fill='Jaar',caption='Bron: SVNK, tabel 5b in beide jaarrapportages. Dit is een bemiddelingsdoelgroep.')+report_theme()
+```
+
+```{r svnk-status-table}
+svnk_status |> filter(municipality=='Uitgeest') |> select(Jaar=year,Personen=persons,Verhuringen=lettings) |> knitr::kable(caption='Uitgeest: gehuisveste vergunninghouders versus verhuurde woningen.')
+```
+
+```{r mediation-reasons}
+load_local('svnk_mediation_2023.csv') |> mutate(reason=reorder(reason,lettings)) |> ggplot(aes(reason,lettings))+geom_col(fill=blue)+geom_text(aes(label=lettings),hjust=-.2)+coord_flip(clip='off')+expand_limits(y=240)+labs(title='Waarom woningen rechtstreeks worden bemiddeld',subtitle='468 bemiddelingen; SVNK 2023',x=NULL,y='Verhuringen',caption='Bron: SVNK 2023, tabel 5a. WMO/Miva betreft aangepaste woningen, geen aantal personen met een beperking.')+report_theme()
+```
+
+## Recente regionale ontwikkeling
+
+```{r svnk-recent}
+svnk_recent |> select(year,active_seekers,lettings,mean_responses,registration_years,success_pct) |> pivot_longer(-year,names_to='indicator',values_to='value') |> mutate(indicator=recode(indicator,active_seekers='Actieve zoekers',lettings='Verhuringen',mean_responses='Reacties / advertentie',registration_years='Inschrijftijd (jaar)',success_pct='Slaagkans (%)')) |> ggplot(aes(factor(year),value,group=1))+geom_line(color=blue,linewidth=1)+geom_point(color=teal,size=3)+geom_text(aes(label=value),vjust=-.8,size=3.3)+facet_wrap(~indicator,scales='free_y',ncol=3)+scale_y_continuous(expand=expansion(mult=c(.15,.2)))+labs(title='Meer aanbod én meer concurrentie in SVNK',subtitle='2024–2025 volgens Kennemer Wonen; eigen schaal per paneel',x=NULL,y=NULL,caption='Bron: Kennemer Wonen jaarverslag 2025 p.26. Bron noemt 1.918 in 2024, SVNK-rapport zelf 1.919.')+report_theme()
+```
+
+De twee bronnen verschillen in 2024 met één verhuring (1.918 versus 1.919). De gedetailleerde SVNK-tabellen zijn leidend voor gemeentelijke uitsplitsingen; voor de 2024–2025 trend is de consistente reeks uit het jaarverslag Kennemer Wonen gebruikt. In 2025 stijgen zowel de reacties per advertentie als het aantal verhuringen. Een kleine verbetering van de totale slaagkans is dus geen bewijs van minder concurrentie.
+
+
+# Actualisatie 2026 — de vrije huurmarkt
+
+De Huurmonitor van Pararius en Huurwoningen.nl, gepubliceerd op 7 oktober 2026, biedt een extra perspectief op de recente huurmarkt. Deze actualisatie staat los van de historische CBS- en sociale-huurreeksen. Vergelijkingen door de tijd gebruiken hetzelfde kwartaal (Q3 2025 versus Q3 2026); Q4 2025 blijft een afzonderlijk prijsreferentiepunt.
+
+```{r par26-kpis, results='asis'}
+vals <- c(paste0('€ ',fmt_n(par_value('monthly_rent'))),paste0('€ ',fmt_n(3*par_value('monthly_rent'))),fmt_n(par_value('new_listings')),fmt_n(par_value('responses')))
+labels <- c('Gemiddelde maandhuur','Indicatieve bruto inkomenseis · 3× huur','Nieuw aanbod in Q3','Gemiddeld aantal reacties per woning')
+cat('<div class="kpi-grid">',paste0('<div class="kpi"><strong>',vals,'</strong><small>',labels,'</small></div>',collapse=''),'</div>')
+```
+
+## Minder aanbod, hogere prijzen
+
+```{r par26-kpi-table}
+knitr::kable(par_kpi(),digits=2,caption='Pararius Q3 2026, PDF pp. 4, 6, 8–10; procentuele verandering berekend uit gepubliceerde waarden.')
+```
+
+De gemiddelde maandhuur steeg met `r fmt_pct(100*(par_value('monthly_rent')/par_value('monthly_rent',t='2025Q3')-1))`, terwijl de gemiddelde oppervlakte afnam van 99 naar 96 m². De huurprijs per m² steeg met 4,4%. Minder reacties per woning en een hogere krapte-indicator wijzen op enige ontspanning binnen deze meting; de indicator 0,99 ligt nog ver onder de eerste evenwichtsgrens van 5. Minder reacties alleen bewijzen niet dat betaalbaar aanbod ruimer beschikbaar is.
+
+## Vraag en aanbod per prijsklasse
+
+```{r par26-segment}
+plot_par_segments()
+```
+
+De laagste prijsklasse binnen de vrije sector trekt `r fmt_pct(par_value('response_share','Tot € 1.500'))` van de reacties en vertegenwoordigt `r fmt_pct(par_value('supply_share','Tot € 1.500'))` van het aanbod. De verhouding tussen deze aandelen is `r sprintf('%.2f',par_segments$demand_supply[par_segments$category=='Tot € 1.500'])`; boven € 2.000 is deze verhouding `r sprintf('%.2f',par_segments$demand_supply[par_segments$category=='Boven € 2.000'])`. De verhouding is een beschrijvende maat voor relatieve belangstelling, geen individuele slaagkans. Het goedkope segment begint bij de liberalisatiegrens, niet bij € 0. Afgeronde percentages worden niet kunstmatig op 100% gebracht.
+
+## Regionale prijzen en oplevervorm
+
+```{r par26-geography, fig.height=6.4}
+plot_par_rent()
+```
+
+Voor een gestandaardiseerd scenario van 70 m² komt Haarlem uit op `r paste0('€ ',fmt_n(70*par_value('rent_area','Haarlem')))` per maand en Amsterdam op `r paste0('€ ',fmt_n(70*par_value('rent_area','Amsterdam')))`. Dit zijn modelbedragen, geen gemeten gemiddelde maandhuren voor precies 70 m². De landelijke gemiddelde maandhuur van € 1.914 is een afzonderlijk gepubliceerd cijfer. Een bruto inkomenseis van drie keer de huur is een gebruikelijke indicatie uit de bron, geen wettelijke of uniforme toelatingsregel.
+
+```{r par26-finish, fig.height=5.5}
+plot_par_rings()
+```
+
+Gemeubileerde woningen kosten gemiddeld € 24,90 per m² tegenover € 18,51 voor kale woningen. Dit verschil is niet automatisch een zuiver meubeleffect: locatie, woninggrootte en kwaliteit kunnen verschillen. De verdeling betreft alleen woningen met bekende oplevervorm.
+
+## Uitponding: van huur naar koop
+
+```{r par26-selloff}
+plot_par_selloff()
+```
+
+Het aandeel voormalige huurwoningen in alle woningverkopen daalde van 5,9% naar 5,4%. Tegelijk steeg het aandeel woningen met een eerdere huur boven € 2.000 binnen de uitponding van 21,3% naar 32,7%; het middenhuursegment daalde van 20,8% naar 14,6%. Deze verschuiving in samenstelling bewijst geen stijging van het absolute aantal dure uitgeponde woningen. De transactiecijfers voor Q3 2026 zijn voorlopig en betreffen juli en augustus. De monitor geeft geen uitsplitsing naar verkoop aan zittende huurders.
+
+## Huurprijzen, koopprijzen en inflatie
+
+```{r par26-growth}
+plot_par_growth()
+```
+
+De gepubliceerde prijsindex laat zien dat sinds 2021 koopprijzen sterker stegen dan huurprijzen per m², terwijl huurprijzen sterker stegen dan inflatie. In Q3 2026 is de jaar-op-jaar stijging van de huurprijs per m² hoger dan die van koopprijzen en inflatie. De laatste twee indicatoren zijn bij publicatie gebaseerd op juli en augustus. Verschillen in samenstelling en meetmethode beperken directe vergelijkbaarheid; hieruit volgt geen causale uitspraak over regulering.
+
+# Discussie en beperkingen
+
+- **Prijs:** gemiddelde verkoopprijzen zijn gevoelig voor het type verkochte woningen; de landelijke index is een andere statistiek.
+- **Inkomen:** het mediane besteedbare huishoudinkomen betreft de lokale huishoudenspopulatie, niet uitsluitend kopers. Inkomen over 2025 is voorlopig.
+- **Sociale huur:** Woonservice betreft zeven specifieke gemeenten; Uitgeest valt er niet onder. Inschrijfduur is niet hetzelfde als voorspelde wachttijd.
+- **Toewijzingen:** urgentie, bemiddeling en doelgroepen mogen niet zonder controle bij elkaar worden opgeteld.
+- **Bouw:** de landelijke nieuwbouw- en sloopcijfers zijn geen gemeentelijke causale verklaring voor prijsontwikkeling.
+- **Nieuwe bronnen:** regionale eigendomspercentages, demografie en WOZ komen uit CBS 86165NED. De ECB-rente en Pararius-huurprijzen zijn verschillende marktconcepten. SVNK en Woonservice zijn afzonderlijke gebieden en hun slaagkans is niet zonder methodologische harmonisatie vergelijkbaar.
+- **Actualisatie 2026:** Pararius meet aangeboden en afgemelde woningen via twee platforms; dit is geen volledige registratie van alle bestaande huurcontracten. De uitpondingsgegevens voor Q3 2026 zijn voorlopig en betreffen juli–augustus.
+- **Nog niet beschikbaar:** exacte geslachtsverdeling van geslaagde huurders; volledige SVNK-gemeentetabellen 2025; verkoop specifiek aan zittende huurders; individuele leencapaciteit.
+
+# Conclusie en handelingsperspectief
+
+De landelijke verkoopprijs is sinds 2015 meer dan verdubbeld, terwijl het mediane besteedbare huishoudinkomen met ongeveer de helft steeg. De modelmatige hypotheeklast laat aanvullend zien dat zowel prijs als rente relevant is. De huurmonitor toont een hoog prijsniveau in de vrije sector; lokale huishoudensmix en corporatiebezit geven context voor de woningbehoefte. De prijs-inkomensverhouding liep landelijk op van 7,1 naar 9,7. Amsterdam en Haarlem blijven relatief duur ten opzichte van de lokale inkomens. De regionale sociale huur vertoont tegelijkertijd een lagere slaagkans en meer concurrentie per advertentie; in 2025 bleef 76,3% van de verhuringen via het aanbodmodel lopen.
+
+| Prioriteit | Voorgestelde actie | Indicator en monitoring |
+|---|---|---|
+| Gemeenten | Volg de druk per gemeente; onderscheid prijseffecten van veranderingen in woningmix. | Prijs/inkomen, landelijke referentie; jaarlijks. |
+| Woningcorporaties | Onderzoek de dalende slaagkans na 2023 en de toegang per doelgroep. | Slaagkans, reacties per advertentie, zoekduur; per kwartaal waar beschikbaar. |
+| SVNK en gemeenten | Monitor loting, leeftijdslabels en toewijzingsroutes per gemeente; vraag ontbrekende uitsplitsingen op. | Actieven en verhuringen per model, groepsslaagkans, nieuwbouw en doorstroming. |
+| Woningbouwbeleid | Volg de omzetting van vergunningen in gerealiseerde woningen. | Vergunningen en opleveringen per gemeente; jaarlijks, na aanvulling data. |
+| Vrije huurmarkt | Volg de verhouding tussen aanbod en reacties per prijssegment, naast het absolute aanbod en de uitponding. | Nieuwe advertenties, huur per m², aandeel reacties / aanbod; per kwartaal. |
+| Data-eigenaren | Vraag een eenduidige definitie en gecorrigeerde totalen voor urgentie; harmoniseer regiocodes. | Aantal onverklaarde bronverschillen en ontbrekende sleutels; bij elke nieuwe levering. |
+
+Dit zijn voorstellen voor nader onderzoek en monitoring, geen bewezen beleidseffecten. Met de aanvullende rente-, huur-, eigendoms- en demografiegegevens zijn betere beschrijvende vergelijkingen mogelijk. Individuele betaalbaarheid en lokale tekorten zijn daarmee nog niet vastgesteld.
+
+# Bronnen en reproduceerbaarheid
+
+- [CBS 83625NED](https://www.cbs.nl/nl-nl/cijfers/detail/83625NED) — gemiddelde verkoopprijzen, gemeenten.
+- [CBS 86380NED](https://www.cbs.nl/nl-nl/cijfers/detail/86380NED) — mediane en gemiddelde besteedbare huishoudinkomens (regio-indeling 2026).
+- [CBS 85773NED](https://www.cbs.nl/nl-nl/cijfers/detail/85773NED) — prijsindex bestaande koopwoningen (2020=100).
+- [CBS 82235NED](https://www.cbs.nl/nl-nl/cijfers/detail/82235NED) — nieuwbouw, sloop en woningvoorraad.
+- [CBS 86286NED](https://www.cbs.nl/nl-nl/cijfers/detail/86286NED) — landelijke eigendomselectie 2021–2026, publicatie 30 juli 2026.
+- [CBS 83671NED](https://www.cbs.nl/nl-nl/cijfers/detail/83671NED) — gemeentelijke vergunningen.
+- [CBS 83163NED](https://www.cbs.nl/nl-nl/cijfers/detail/83163NED) — huurprijsontwikkeling.
+- [dVi2024](https://data.overheid.nl/dataset/9dceb9da-e2e1-43f9-920f-48fa01831f56) — Gemeente mutaties.
+- [Woonservice Trendmonitor 2025](https://constaterendedat.nl/heemskerk/document/trendmonitor-woonruimteverdeling-ijmond-zuid-kennemerland-2025-93d1f8c3-c2a1-5417-b5ca-b4cd960d6ccb) — regionale toewijzingen, vooral p. 10 en 24.
+
+- [CBS 86165NED](https://www.cbs.nl/nl-nl/cijfers/detail/86165ned) — bevolking, huishoudens, woningvoorraad, eigendom en WOZ.
+- [ECB MIR](https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.NL.B.A2C.A.R.A.2250.EUR.N) — nieuwe woningleningen.
+- [Pararius Huurmonitor Q4 2025](https://www.pararius.nl/nieuws/betaalbare-huurwoningen-verdwijnen-van-de-markt) — vrije-sectorhuurprijzen.
+- Pararius Huurmonitor Q3 2026 (7 oktober 2026), origineel in `data/raw/external/pararius_q3_2026.pdf`, PDF pp. 4–18; getranscribeerde cijfers met bronpagina in `data/processed/pararius_q3_2026.csv`.
+- [SVNK 2023](https://www.svnk.nl/fileadmin/user_upload/Bestanden_website/01_-_2024_Rapportage_woonruimteverdeling_SVNK_2023_versie_23_april_2024.pdf) en [SVNK 2024](https://heiloo.bestuurlijkeinformatie.nl/Document/View/40db7f03-935a-4cd9-b6f5-355d0ac2f41a) — model, leeftijd, huishoudgrootte, vergunninghouders.
+- [Kennemer Wonen 2025](https://www.kennemerwonen.nl/media/zsbjs3vr/jaarverslag-kennemer-wonen-2025.pdf) — regionale trend 2024–2025, p.26.
+- [Cartomap NL](https://cartomap.github.io/nl/) / [PDOK](https://www.pdok.nl/) — gemeentegrenzen 2025.
+
+De bewerkte CSV-bestanden zijn via `scripts/prepare_cbs_zips.py` opnieuw te genereren uit de originele CBS-ZIP's. De PDF-tabellen zijn handmatig getranscribeerd en gecontroleerd; de landelijke eigendomsselectie komt uit de originele CSV-export. De SQL-join wordt onafhankelijk gecontroleerd in onderzoek.Rmd. Zie `onderzoek.Rmd` voor analysecontroles en `docs/methodology.md` voor definities.
+
+De uitgebreide bronnen staan in `data/sources/extended_source_register.csv`. De eerste build downloadt de ECB-, CBS- en geografische bronbestanden; na validatie blijven de snapshots lokaal behouden met een manifest.

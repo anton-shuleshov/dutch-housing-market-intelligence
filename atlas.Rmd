@@ -1,0 +1,28 @@
+---
+pagetitle: "Noord-Holland Housing Intelligence | V9.2"
+lang: nl-NL
+output:
+  html_document:
+    theme: null
+    toc: false
+    self_contained: true
+    mathjax: null
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+analysis <- new.env(parent = globalenv())
+source("scripts/01_analysis.R", local = analysis, encoding = "UTF-8")
+source("scripts/05_all_charts.R", local = TRUE, encoding = "UTF-8")
+source("scripts/06_product_fragment.R", local = TRUE, encoding = "UTF-8")
+figure_dir <- tempfile("nh_figures_")
+figure_paths <- build_all_charts(analysis, figure_dir)
+fragment <- build_product_fragment(analysis, figure_paths)
+```
+
+```{r volledig-product, results='asis', echo=FALSE}
+# Raw HTML block is deliberate: the complete responsive V9 presentation,
+# including navigation, interactive controls and 36 freshly rendered figures.
+cat("\n```{=html}\n", fragment, "\n```\n", sep = "")
+unlink(figure_dir, recursive = TRUE)
+```

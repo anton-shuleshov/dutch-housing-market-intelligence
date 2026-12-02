@@ -1,0 +1,1 @@
+https://cartomap.github.io/nl/wgs84/gemeente_2025.geojson
