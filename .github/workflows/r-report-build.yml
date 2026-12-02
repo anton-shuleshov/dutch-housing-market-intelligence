@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   render:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -23,8 +23,10 @@ jobs:
       - name: Install system libraries for spatial data
         run: |
           sudo apt-get update
-          sudo apt-get install -y libudunits2-dev libgdal-dev libgeos-dev libproj-dev libsqlite3-dev libxml2-dev libcurl4-openssl-dev libssl-dev
+          sudo apt-get install -y libudunits2-dev libgdal-dev libgeos-dev libproj-dev libsqlite3-dev libxml2-dev libcurl4-openssl-dev libssl-dev libuv1-dev
       - name: Install required R packages
+        env:
+          R_INSTALL_NCPUS: '2'
         run: Rscript scripts/00_install_packages.R
       - name: Render and validate all reports
         run: Rscript scripts/02_build_reports.R

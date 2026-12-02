@@ -6,6 +6,9 @@ packages <- c(
 installed <- vapply(packages, requireNamespace, logical(1), quietly = TRUE)
 missing <- packages[!installed]
 if (length(missing) > 0L) {
-  install.packages(missing, repos = "https://cloud.r-project.org")
+  repo <- Sys.getenv("RSPM", unset = "https://cloud.r-project.org")
+  if (!nzchar(repo)) repo <- "https://cloud.r-project.org"
+  install.packages(missing, repos = repo,
+                   Ncpus = as.integer(Sys.getenv("R_INSTALL_NCPUS", "1")))
 }
 stopifnot(all(vapply(packages, requireNamespace, logical(1), quietly = TRUE)))
