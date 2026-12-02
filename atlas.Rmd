@@ -1,5 +1,5 @@
 ---
-pagetitle: "Noord-Holland Housing Intelligence | V9.2"
+pagetitle: "Noord-Holland Housing Intelligence"
 lang: nl-NL
 output:
   html_document:
@@ -21,7 +21,7 @@ fragment <- build_product_fragment(analysis, figure_paths)
 ```
 
 ```{r volledig-product, results='asis', echo=FALSE}
-# Raw HTML block is deliberate: the complete responsive V9 presentation,
+# Raw HTML block is deliberate: the complete responsive atlas presentation,
 # including navigation, interactive controls and 36 freshly rendered figures.
 cat("\n```{=html}\n", fragment, "\n```\n", sep = "")
 unlink(figure_dir, recursive = TRUE)
