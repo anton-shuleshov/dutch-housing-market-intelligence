@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '35 6 * * 1'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/10_refresh_cbs.py'
+      - '.github/workflows/cbs-refresh.yml'
 permissions:
   contents: read
 concurrency:
