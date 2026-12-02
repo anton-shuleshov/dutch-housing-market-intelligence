@@ -88,6 +88,16 @@ python3 scripts/07_verify_raw_cbs.py
 python3 scripts/09_build_explorer.py
 ```
 
+## Data operations and Power BI
+
+[![Data quality](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/workflows/data-quality.yml/badge.svg)](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/workflows/data-quality.yml)
+[![CBS source refresh](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/workflows/cbs-refresh.yml/badge.svg)](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/workflows/cbs-refresh.yml)
+
+- **Continuous validation:** baseline calculations, raw CBS reconciliation, ingestion tests and BI exports run automatically after changes.
+- **Scheduled ingestion:** the three core municipal CBS sources are queried weekly and on demand. New observations and revisions are published as a review candidate in Actions artifacts, not silently merged into historical reports.
+- **Power BI:** [star schema, prepared CSV files, Power Query, DAX measures and dashboard layout](powerbi/README.md). Native report authoring and validation in Power BI Desktop are still required.
+- [Data operations and release procedure](docs/DATA_OPERATIONS.md).
+
 ## Interpretation and limitations
 
 Prices are nominal transaction averages, not a constant-quality price index. The price-to-income ratio combines an average sale price with median disposable household income; it is not a mortgage approval test. Some 2025 income figures are provisional. Historical municipal boundaries are not harmonised. Social housing coverage differs by allocation system and changed for Woonservice in 2023. Permits are not completions, and scenarios are not observations or validated forecasts.
@@ -96,4 +106,4 @@ Original third-party reports and a workbook are not redistributed without confir
 
 ## Maintenance
 
-This is an interactive website backed by a dated research snapshot, **not an automatically refreshed data feed**. See the [update guide](docs/UPDATE_GUIDE.md) and [change history](CHANGELOG.md) for controlled updates, validation and publication.
+This is an interactive website backed by a dated research snapshot, **not a live data feed**. Scheduled CBS candidate ingestion is separate from publication. See the [update guide](docs/UPDATE_GUIDE.md) and [change history](CHANGELOG.md) for controlled updates, validation and publication.
