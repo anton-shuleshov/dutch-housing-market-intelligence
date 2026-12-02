@@ -77,14 +77,24 @@ def audit(df, filename, keys):
     if len(missing):
         raise ValueError(f"{filename}: {len(missing)} historical keys missing; review geography/schema")
     current = b.reindex(a.index)
-    equal = a.value.eq(current.value) | (a.value.isna() & current.value.isna())
-    status_equal = a.ValueAttribute.fillna("").eq(current.ValueAttribute.fillna(""))
+    # CSV readers interpret the literal None as null; the OData API may return
+    # the literal string. Compare canonical status codes, not transport formats.
+    def canonical_status(series):
+        return series.fillna("").astype(str).str.strip().replace(
+            {"None": "", "none": "", "NaN": "", "nan": "", "NULL": "", "null": ""})
+    equal = pd.Series([
+        (pd.isna(x) and pd.isna(y)) or
+        (pd.notna(x) and pd.notna(y) and math.isclose(x, y, rel_tol=1e-10, abs_tol=1e-9))
+        for x, y in zip(a.value, current.value)
+    ], index=a.index)
+    status_equal = canonical_status(a.ValueAttribute).eq(canonical_status(current.ValueAttribute))
     changed = (~equal | ~status_equal)
     revisions = a.loc[changed, ["value", "ValueAttribute"]].join(
         current.loc[changed, ["value", "ValueAttribute"]], lsuffix="_baseline",
         rsuffix="_candidate").reset_index()
     return {"file": filename, "rows": len(new), "new_keys": len(b.index.difference(a.index)),
-            "revised_keys": int(changed.sum()), "missing_values": int(new.value.isna().sum()),
+            "revised_keys": int(changed.sum()), "numeric_revisions": int((~equal).sum()),
+            "status_revisions": int((~status_equal).sum()), "missing_values": int(new.value.isna().sum()),
             "latest_year": int(df.year.max())}, revisions
 
 def build_panel(price, income, permits, ref):
