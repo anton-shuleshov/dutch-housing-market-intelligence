@@ -21,6 +21,13 @@ How accessible are owner-occupied homes, private rentals and social housing in N
 
 Average purchase prices rose faster than median disposable household income. Access to housing varies substantially by location and household type. Regional social housing indicators and private rental prices provide additional context, while building permits indicate potential supply rather than completed homes.
 
+## Key findings
+
+- **Purchase affordability:** the provincial transaction-price-to-income ratio exceeds the national benchmark (11.6× versus 9.7× in 2025).
+- **Regional comparison:** municipal indicators reveal differences hidden by provincial averages; the explorer allows like-for-like comparison by indicator and year.
+- **Rental access:** private-market listing prices and regional social-housing success rates measure different dimensions of access and should not be combined into a single probability.
+- **Supply:** residential permits are a leading indicator of potential additions, not evidence of completed dwellings.
+
 ## Interactive research
 
 | Explore online | What you can do |
