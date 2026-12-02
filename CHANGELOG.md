@@ -1,9 +1,10 @@
-# Changelog
+# Change history
 
-## Portfolio web layer — 2026-12-02
-- Preserved the validated V9.3 analytical baseline and all three rendered reports.
-- Added English project landing page, interactive comparison and financing lab, source provenance and maintenance guidance.
-- Kept redistributable source snapshots and omitted third-party PDF/workbook originals pending permissions.
+## 2 December 2026 — public research website
 
-## V9.3 — 2026-12-02
-- RMarkdown main report, 8 figures and 2 tables; extended atlas with 36 figures and 20 tables; research notebook and build logs.
+- Published the analytical report, multilingual housing atlas and research notebook, supported by the original source extracts and build evidence.
+- Added a website landing page, data-driven price trend preview and municipality comparison / financing lab.
+- Improved the public README, navigation, responsive styling and selected comparison CSV export.
+- Removed intermediate working-version labels and corrected outdated presentation notes. No analytical values, chart images, embedded numeric series or original source files were intentionally changed by these presentation edits.
+- The original R build evidence belongs to the analytical baseline published in commit [21e0a42](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/commit/21e0a4253b918482bbbb859656ae36706a92426c). The public atlas and research notebook have subsequent editorial changes; a new R build is not yet recorded for these changes.
+- Original third-party PDFs and workbook remain outside the public distribution pending permission.
