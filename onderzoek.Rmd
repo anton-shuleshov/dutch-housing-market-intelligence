@@ -1,6 +1,6 @@
 ---
 title: "Onderzoek — Noord-Holland Housing Intelligence"
-subtitle: "Datavoorbereiding, SQL, validatie en analyse | V9.3"
+subtitle: "Datavoorbereiding, SQL, validatie en analyse"
 author: "Anton Shuleshov"
 lang: nl-NL
 output:
@@ -168,23 +168,20 @@ bevatten geen individuele koop- of toewijzingskansen naar seksuele oriëntatie.
 Ontbrekende gegevens blijven onbekend. Historische herindelingen zijn niet
 geharmoniseerd. Bronextracten zijn onderscheiden van afgeleide indicatoren.
 Het hoofdrapport `product.Rmd` toont de kernanalyses als controleerbare R-chunks.
-De aanvullende `atlas.Rmd` bewaart de volledige interactieve V9.2-presentatie
+De aanvullende `atlas.Rmd` bewaart de volledige interactieve presentatie
 met 36 figuren en 20 tabellen. De 506 regio-jaarrecords worden uit CBS-extracten
 opnieuw berekend. Handmatig getranscribeerde PDF-tabellen blijven broninputs;
 ze worden niet voorgesteld als automatische extracties. Zie `docs/methodiek.md`
 en `docs/bronnen.csv` voor definities, bronverwijzingen en beperkingen.
 
-## Uitgeprobeerde aanpak en keuze voor het eindrapport
+## Analytische aanpak en rapportagestructuur
 
-De uitgebreide interactieve presentatie was de eerste uitwerking. Voor de
-beoordeling is gekozen voor een afzonderlijk, beknopt RMarkdown-hoofdrapport:
+Naast de uitgebreide interactieve atlas is er een beknopt RMarkdown-hoofdrapport:
 het laat de joins, indicatoren, grafieken en interpretatie direct zien.
 Ontbrekende historische waarden, het verschil tussen vergunning en oplevering,
 verschillende regionale verhuursystemen en ongelijksoortige huishoudgroepen
 beperken de vergelijkbaarheid. Daarom worden geen causale of individuele
-conclusies getrokken. De officiële Moodle-rubric (100 punten) is verwerkt in
-de inleverchecklist. Een aparte AI-verklaring is niet in de aangeleverde
-modulecriteria opgenomen; eventuele algemene opleidingsregels blijven gelden.
+conclusies getrokken. De ontwikkeling en documentatie zijn ondersteund door AI-tools. De brongegevens, rekenstappen, validatie en beperkingen zijn vastgelegd voor controle.
 
 ```{r figurenregister}
 read.csv("docs/figurenregister.csv", check.names = FALSE) |>
