@@ -1,0 +1,24 @@
+// Create each measure separately in FactHousing.
+// SelectedValue prevents misleading sums across nested geographic totals.
+Sale Price EUR = SELECTEDVALUE(FactHousing[SalePriceEUR])
+
+Median Household Income EUR = SELECTEDVALUE(FactHousing[IncomeEUR])
+
+Price to Income = DIVIDE([Sale Price EUR], [Median Household Income EUR])
+
+Annual Permits = SELECTEDVALUE(FactHousing[AnnualPermits])
+
+Permits per 1000 Households = SELECTEDVALUE(FactHousing[PermitsPer1000Households])
+
+Mortgage Burden % = DIVIDE(SELECTEDVALUE(FactHousing[MortgageBurdenPct]),100)
+
+Rate Sensitivity PP = SELECTEDVALUE(FactHousing[RateSensitivityPP])
+
+National Price to Income =
+CALCULATE([Price to Income], REMOVEFILTERS(DimRegion), DimRegion[RegionCode] = "NL01")
+
+Affordability Gap vs NL = [Price to Income] - [National Price to Income]
+
+Price Change vs 2015 % =
+VAR BasePrice = CALCULATE([Sale Price EUR], REMOVEFILTERS(DimYear), DimYear[Year] = 2015)
+RETURN DIVIDE([Sale Price EUR] - BasePrice, BasePrice)
