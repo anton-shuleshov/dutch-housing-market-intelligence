@@ -94,9 +94,9 @@ python3 scripts/09_build_explorer.py
 [![CBS source refresh](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/workflows/cbs-refresh.yml/badge.svg)](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/workflows/cbs-refresh.yml)
 
 - **Continuous validation:** baseline calculations, raw CBS reconciliation, ingestion tests and BI exports run automatically after changes.
-- **Scheduled ingestion:** the three core municipal CBS sources are queried weekly and on demand. New observations and revisions are published as a review candidate in Actions artifacts, not silently merged into historical reports.
+- **Scheduled ingestion:** the three core municipal CBS sources are queried weekly and on demand. New observations and revisions are published as a review candidate in Actions artifacts, not silently merged into historical reports. The [verified 2 December 2026 refresh](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/runs/46971359093) retrieved 38,235 observations with no new keys or numeric/status revisions after normalization.
 - **Power BI:** [star schema, prepared CSV files, Power Query, DAX measures and dashboard layout](powerbi/README.md). The quality workflow also generates an editable three-page PBIP starter. Native rendering and refresh validation in Power BI Desktop are still required.
-- [Data operations and release procedure](docs/DATA_OPERATIONS.md).
+- [Data operations and release procedure](docs/DATA_OPERATIONS.md) · [Successful BI build artifact](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/runs/46971201612).
 
 ## Interpretation and limitations
 
