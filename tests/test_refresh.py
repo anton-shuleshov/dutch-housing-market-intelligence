@@ -21,11 +21,14 @@ class RefreshTests(unittest.TestCase):
                             "value":[100.,float("nan")], "ValueAttribute":["", "Missing"]})
         new = old.copy()
         new.loc[0,"value"] = 110.
+        new.loc[0,"ValueAttribute"] = "None"
         with tempfile.TemporaryDirectory() as d:
             old.to_csv(Path(d)/"old.csv", index=False)
             with patch.object(refresh,"SOURCE",Path(d)):
                 summary, revisions = refresh.audit(new,"old.csv",["RegioS","year"])
                 self.assertEqual(summary["revised_keys"],1)
+                self.assertEqual(summary["numeric_revisions"],1)
+                self.assertEqual(summary["status_revisions"],0)
                 self.assertEqual(len(revisions),1)
                 with self.assertRaises(ValueError):
                     refresh.audit(new.iloc[:1],"old.csv",["RegioS","year"])
