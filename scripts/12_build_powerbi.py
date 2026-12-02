@@ -140,4 +140,4 @@ for file in DEFINITION.rglob("visual.json"):
             source=next(iter(projection["field"].values()))
             assert source["Property"] in properties[source["Expression"]["SourceRef"]["Entity"]]
 assert len(measures)==10
-print("PBIP starter generated: 3 pages, 13 visuals, 10 measures; native Windows validation pending.")
+print("PBIP starter generated: 3 pages, 15 visuals, 10 measures; native Windows validation pending.")
