@@ -1,0 +1,47 @@
+RegionCode,RegionName,RegionType
+GM0358,Aalsmeer,Municipality
+GM0361,Alkmaar,Municipality
+GM0362,Amstelveen,Municipality
+GM0363,Amsterdam,Municipality
+GM0373,Bergen (NH.),Municipality
+GM0375,Beverwijk,Municipality
+GM0376,Blaricum,Municipality
+GM0377,Bloemendaal,Municipality
+GM0383,Castricum,Municipality
+GM0384,Diemen,Municipality
+GM0385,Edam-Volendam,Municipality
+GM0388,Enkhuizen,Municipality
+GM0392,Haarlem,Municipality
+GM0394,Haarlemmermeer,Municipality
+GM0396,Heemskerk,Municipality
+GM0397,Heemstede,Municipality
+GM0399,Heiloo,Municipality
+GM0400,Den Helder,Municipality
+GM0402,Hilversum,Municipality
+GM0405,Hoorn,Municipality
+GM0406,Huizen,Municipality
+GM0415,Landsmeer,Municipality
+GM0417,Laren (NH.),Municipality
+GM0420,Medemblik,Municipality
+GM0431,Oostzaan,Municipality
+GM0432,Opmeer,Municipality
+GM0437,Ouder-Amstel,Municipality
+GM0439,Purmerend,Municipality
+GM0441,Schagen,Municipality
+GM0448,Texel,Municipality
+GM0450,Uitgeest,Municipality
+GM0451,Uithoorn,Municipality
+GM0453,Velsen,Municipality
+GM0473,Zandvoort,Municipality
+GM0479,Zaanstad,Municipality
+GM0498,Drechterland,Municipality
+GM0532,Stede Broec,Municipality
+GM0852,Waterland,Municipality
+GM0880,Wormerland,Municipality
+GM1598,Koggenland,Municipality
+GM1696,Wijdemeren,Municipality
+GM1911,Hollands Kroon,Municipality
+GM1942,Gooise Meren,Municipality
+GM1980,Dijk en Waard,Municipality
+NL01,Nederland,Country
+PV27,Noord-Holland,Province
