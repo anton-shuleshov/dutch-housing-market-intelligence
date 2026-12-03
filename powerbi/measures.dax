@@ -28,7 +28,7 @@ Rental Permits = IF(HASONEVALUE(FactHousing[RegionCode]) && HASONEVALUE(FactHous
 
 Owner Permits = IF(HASONEVALUE(FactHousing[RegionCode]) && HASONEVALUE(FactHousing[Year]), SELECTEDVALUE(FactHousing[OwnerPermits]))
 
-Households = IF(HASONEVALUE(FactHousing[RegionCode]) && HASONEVALUE(FactHousing[Year]), SELECTEDVALUE(FactHousing[Households]))
+Household Count = IF(HASONEVALUE(FactHousing[RegionCode]) && HASONEVALUE(FactHousing[Year]), SELECTEDVALUE(FactHousing[Households]))
 
 Rental Share % = DIVIDE([Rental Permits], [Annual Permits])
 

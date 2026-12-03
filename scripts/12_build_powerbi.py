@@ -58,7 +58,7 @@ formats = {"Sale Price EUR":"€#,0","Median Household Income EUR":"€#,0",
            "Affordability Gap vs NL":"0.0","Annual Permits":"#,0",
            "Permits per 1000 Households":"0.0","Mortgage Burden %":"0.0%",
            "Rate Sensitivity PP":"0.0","Price Change vs 2015 %":"0.0%",
-           "Rental Permits":"#,0","Owner Permits":"#,0","Households":"#,0",
+           "Rental Permits":"#,0","Owner Permits":"#,0","Household Count":"#,0",
            "Rental Share %":"0.0%","Mortgage Burden at 5%":"0.0%","Income Change vs 2015 %":"0.0%"}
 for block in blocks:
     lines = [line for line in block.splitlines() if not line.startswith("//")]
@@ -89,6 +89,13 @@ for n in ["Price to Income","Sale Price EUR","Permits per 1000 Households","Mort
     measures.append({"name":name,
         "expression":'IF(SELECTEDVALUE(DimRegion[RegionType]) = "Municipality", [Report '+n+'])',
         "formatString":formats.get(n,"0.0"),"lineageTag":uid(name)})
+# Tabular model names are case-insensitive. Fail before publishing an invalid PBIP.
+column_names = {c["name"].casefold() for t in [fact, *dims] for c in t["columns"]}
+measure_names = [m["name"].casefold() for m in measures]
+assert len(measure_names) == len(set(measure_names)), "Duplicate measure names"
+collisions = set(measure_names) & column_names
+assert not collisions, f"Measure/column name collisions: {sorted(collisions)}"
+print(f"Model naming validated: {len(measures)} unique measures; no column collisions.")
 fact["measures"] = measures
 relationships = [{"name":uid("rel"+dim), "fromTable":"FactHousing","fromColumn":key,
                   "toTable":dim,"toColumn":key,"crossFilteringBehavior":"oneDirection"}
