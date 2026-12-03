@@ -77,23 +77,29 @@ save(MODEL/"model.bim", {"name":"Housing","compatibilityLevel":1550,
               "annotations":[{"name":"PBI_QueryOrder","value":json.dumps(["FactHousing","DimRegion","DimYear"])}]}})
 save(OUT/"Housing.pbip", {"version":"1.0","artifacts":[{"report":{"path":"Housing.Report"}}],
                           "settings":{"enableAutoRecovery":True}})
-save(REPORT/"definition.pbir", {"$schema":SCHEMA+"definitionProperties/2.0.0/schema.json",
-                                "version":"4.0","datasetReference":{"byPath":{"path":"../Housing.SemanticModel"}}})
-save(DEFINITION/"version.json", {"version":"2.0.0"})
-save(DEFINITION/"report.json", {"$schema":SCHEMA+"definition/report/3.1.0/schema.json",
-     "themeCollection":{"baseTheme":{"name":"CY25SU12",
-         "reportVersionAtImport":{"visual":"2.5.0","report":"3.1.0","page":"2.3.0"},
+save(REPORT/"definition.pbir", {"version":"4.0","datasetReference":{"byPath":{"path":"../Housing.SemanticModel"}}})
+save(DEFINITION/"version.json", {"$schema":SCHEMA+"definition/versionMetadata/1.0.0/schema.json","version":"2.0.0"})
+# Include required report resource and stable Fabric item metadata.
+for folder, item_type, display in [(REPORT,"Report","Housing"),(MODEL,"SemanticModel","Housing")]:
+    save(folder/".platform", {"$schema":"https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+         "metadata":{"type":item_type,"displayName":display},
+         "config":{"version":"2.0","logicalId":uid(item_type)}})
+base_theme=json.loads((ROOT/"powerbi"/"resources"/"CY26SU05.json").read_text(encoding="utf-8"))
+save(REPORT/"StaticResources"/"SharedResources"/"BaseThemes"/"CY26SU05.json",base_theme)
+save(DEFINITION/"report.json", {"$schema":SCHEMA+"definition/report/3.3.0/schema.json",
+     "themeCollection":{"baseTheme":{"name":"CY26SU05",
+         "reportVersionAtImport":{"visual":"2.9.0","report":"3.3.0","page":"2.3.1"},
          "type":"SharedResources"}},
      "resourcePackages":[{"name":"SharedResources","type":"SharedResources","items":[
-         {"name":"CY25SU12","path":"BaseThemes/CY25SU12.json","type":"BaseTheme"}]}]})
+         {"name":"CY26SU05","path":"BaseThemes/CY26SU05.json","type":"BaseTheme"}]}]})
 def field(entity, prop, kind="Column"):
     return {"field":{kind:{"Expression":{"SourceRef":{"Entity":entity}},"Property":prop}},
-            "queryRef":entity+"."+prop,"active":True}
+            "queryRef":entity+"."+prop,"nativeQueryRef":prop,"active":True}
 def measure(name):
     return field("FactHousing",name,"Measure")
 def visual(page, number, kind, x,y,w,h, roles):
     name = uid(page+str(number)).replace("-","")[:20]
-    obj = {"$schema":SCHEMA+"definition/visualContainer/2.0.0/schema.json",
+    obj = {"$schema":SCHEMA+"definition/visualContainer/2.9.0/schema.json",
            "name":name,"position":{"x":x,"y":y,"width":w,"height":h,"z":number*1000,
                                     "tabOrder":number*1000},
            "visual":{"visualType":kind,"query":{"queryState":{
@@ -103,7 +109,7 @@ def visual(page, number, kind, x,y,w,h, roles):
 def page(name,label):
     key = uid(name).replace("-","")[:20]
     save(DEFINITION/"pages"/key/"page.json", {
-        "$schema":SCHEMA+"definition/page/2.0.0/schema.json","name":key,
+        "$schema":SCHEMA+"definition/page/2.1.0/schema.json","name":key,
         "displayName":label,"displayOption":"FitToPage","height":720,"width":1280})
     return key
 def slicer(p,n,entity,prop,x,y,w,h):
@@ -114,7 +120,7 @@ slicer(overview,2,"DimYear","Year",400,20,300,120)
 for n,name in enumerate(["Sale Price EUR","Median Household Income EUR","Price to Income",
                           "Permits per 1000 Households","Mortgage Burden %","Rate Sensitivity PP"],3):
     i=n-3
-    visual(overview,n,"card",20+(i%3)*415,165+(i//3)*260,395,240,{"Values":[measure(name)]})
+    visual(overview,n,"cardVisual",20+(i%3)*415,165+(i//3)*260,395,240,{"Data":[measure(name)]})
 trend = page("trend","Historical trends")
 slicer(trend,1,"DimRegion","RegionName",20,20,360,110)
 visual(trend,2,"lineChart",20,150,610,530,
@@ -128,7 +134,7 @@ visual(comparison,3,"barChart",20,150,610,530,
        {"Category":[field("DimRegion","RegionName")],"Y":[measure("Price to Income")]})
 visual(comparison,4,"barChart",650,150,610,530,
        {"Category":[field("DimRegion","RegionName")],"Y":[measure("Permits per 1000 Households")]})
-save(DEFINITION/"pages"/"pages.json",{"$schema":SCHEMA+"definition/pagesMetadata/1.0.0/schema.json",
+save(DEFINITION/"pages"/"pages.json",{"$schema":SCHEMA+"definition/pagesMetadata/1.1.0/schema.json",
      "pageOrder":[overview,trend,comparison],"activePageName":overview})
 # Structural checks: every query projection points to a model property.
 properties={t["name"]:{c["name"] for c in t["columns"]}|{m["name"] for m in t.get("measures",[])}
@@ -139,5 +145,10 @@ for file in DEFINITION.rglob("visual.json"):
         for projection in role["projections"]:
             source=next(iter(projection["field"].values()))
             assert source["Property"] in properties[source["Expression"]["SourceRef"]["Entity"]]
+report_definition=json.loads((DEFINITION/"report.json").read_text())
+for package in report_definition["resourcePackages"]:
+    for item in package["items"]:
+        assert (REPORT/"StaticResources"/package["type"]/item["path"]).is_file(), item["path"]
+assert (REPORT/".platform").is_file() and (MODEL/".platform").is_file()
 assert len(measures)==10
 print("PBIP starter generated: 3 pages, 15 visuals, 10 measures; native Windows validation pending.")
