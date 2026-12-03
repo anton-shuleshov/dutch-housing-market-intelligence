@@ -24,9 +24,13 @@ jobs:
       - name: Reconcile original CBS ZIP archives
         run: python scripts/07_verify_raw_cbs.py
       - name: Generate Power BI tables and validate keys
-        run: python scripts/11_powerbi_export.py
+        run: |
+          python scripts/11_powerbi_export.py
+          git diff --exit-code -- powerbi/data/
       - name: Generate editable Power BI project
         run: python scripts/12_build_powerbi.py
+      - name: Reconcile saved PBIX with generated report
+        run: python scripts/15_validate_pbix.py
       - name: Test ingestion without network
         run: python -m unittest discover -s tests -v
       - name: Upload audit and Power BI tables
@@ -37,4 +41,6 @@ jobs:
             docs/controle_resultaten.csv
             powerbi/data/
             powerbi/Housing/
+            powerbi/Housing_Market_Intelligence_2026.pbix
+            docs/pbix_validation.json
           if-no-files-found: error

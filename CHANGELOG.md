@@ -1,5 +1,13 @@
 # Change history
 
+## 3 December 2026 — spatial analytics and native Power BI
+
+- Published the browser municipal map with 44 geometries and five indicators.
+- Expanded Power BI to seven pages, two custom Shape Maps and 37 measures (including report-context wrappers). Corrected a measure/column naming conflict and added naming validation.
+- Confirmed rendering of all seven pages and both maps through owner-supplied Windows Desktop screenshots; reconciled visible provincial and Alkmaar indicators with the baseline.
+- Owner uploaded the Desktop-saved PBIX. Linked the saved file, synchronized the manual query reference and added automated report-structure comparison. Refresh and independent reopening remain acceptance checks.
+- The original exam archive, frozen analytical baseline and historical build records were not modified.
+
 ## 2 December 2026 — public research website
 
 - Published the analytical report, multilingual housing atlas and research notebook, supported by the original source extracts and build evidence.

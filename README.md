@@ -3,7 +3,7 @@
 **Housing affordability, rental access and supply in Noord-Holland**  
 Anton Shuleshov · Data & Business Analytics · Research snapshot: **2 December 2026**
 
-[**Explore the website**](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/) · [Interactive atlas](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/atlas.html) · [Municipality & financing lab](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/explorer.html) · [Analytical report (NL)](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/product.html) · [Research notebook](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/onderzoek.html)
+[**Explore the website**](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/) · [**Power BI report (.pbix)**](powerbi/Housing_Market_Intelligence_2026.pbix) · [Municipal map](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/map.html) · [Interactive atlas](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/atlas.html) · [Municipality & financing lab](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/explorer.html) · [Analytical report (NL)](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/product.html) · [Research notebook](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/onderzoek.html)
 
 ![Average transaction prices in Noord-Holland and the Netherlands, 2015–2025](assets/housing-trend.svg)
 
@@ -34,6 +34,7 @@ Average purchase prices rose faster than median disposable household income. Acc
 | --- | --- |
 | [Housing atlas](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/atlas.html) | Explore 36 figures, 20 tables, regional rankings, scenarios and multilingual content |
 | [Municipality & financing lab](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/explorer.html) | Compare two regions, inspect historical trends and test financing assumptions |
+| [Interactive municipal map](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/map.html) | Explore 44 municipalities across five indicators and eleven years |
 | [Analytical report](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/product.html) | Read the Dutch business analysis with eight focused charts, two tables and expandable R code |
 | [Research notebook](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/onderzoek.html) | Inspect the methodology, data preparation, SQL checks, limitations and exploratory analysis |
 
@@ -41,8 +42,8 @@ Average purchase prices rose faster than median disposable household income. Acc
 
 - **Coverage:** 44 municipalities (2025 reference geography), the province and national benchmark; 506 region-year records for 2015–2025. Separate market updates cover 2026; scenarios and external forecasts extend to 2050.
 - **Workflow:** source snapshots → schema and key validation → R/dplyr transformations → SQLite cross-checks → R Markdown reports → browser-based visualisation and scenario analysis.
-- **Tools:** R, dplyr, tidyr, ggplot2, SQL/SQLite, Python, HTML, CSS and JavaScript.
-- **Outputs:** reproducible analytical reports, an interactive atlas, a financing simulator and downloadable datasets.
+- **Tools:** R, dplyr, tidyr, ggplot2, SQL/SQLite, Python, HTML, CSS, JavaScript, Power BI, Power Query and DAX.
+- **Outputs:** reproducible analytical reports, an interactive atlas, municipal map, financing simulator, seven-page Power BI report and downloadable datasets.
 
 | Source | Application |
 | --- | --- |
@@ -67,6 +68,7 @@ Average purchase prices rose faster than median disposable household income. Acc
 | [scripts/](scripts/) · [sql/](sql/) | Analytical code, validation and database model |
 | [docs/](docs/) | Methodology, source registry and historical audit evidence |
 | [assets/](assets/) · [index.html](index.html) | Website, styles and interactive explorer |
+| [powerbi/](powerbi/) | Desktop-saved PBIX, reproducible model tables, DAX, Power Query and report build instructions |
 
 ## Reproduce the analysis
 
@@ -77,7 +79,7 @@ source("scripts/00_install_packages.R")
 source("scripts/02_build_reports.R")
 ```
 
-The analytical baseline was successfully built using R 4.6.1 and Pandoc on 2 December 2026. See the [original build record](docs/build_result.txt). The public website uses the same analytical data; presentation-only edits are documented separately. A fresh build of the public copy should be verified before releasing new report outputs.
+The analytical baseline was successfully built using R 4.6.1 and Pandoc on 2 December 2026. See the [original build record](docs/build_result.txt). The public website uses the same analytical data; presentation-only edits are documented separately. A separate [clean Linux R build](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/runs/46980200318) also succeeded.
 
 Independent numerical checks and explorer regeneration:
 
@@ -87,6 +89,9 @@ python3 scripts/03_validate.py
 python3 scripts/07_verify_raw_cbs.py
 python3 scripts/09_build_explorer.py
 python3 scripts/13_validate_site.py
+python3 scripts/11_powerbi_export.py
+python3 scripts/12_build_powerbi.py
+python3 scripts/15_validate_pbix.py
 ```
 
 ## Spatial analytics
@@ -102,8 +107,8 @@ python3 scripts/13_validate_site.py
 
 - **Continuous validation:** baseline calculations, raw CBS reconciliation, website file checks, browser data consistency, ingestion tests and BI exports run automatically after changes. A separate clean Linux R build generates reviewable report artifacts without replacing the published HTML.
 - **Scheduled ingestion:** the three core municipal CBS sources are queried weekly and on demand. New observations and revisions are published as a review candidate in Actions artifacts, not silently merged into historical reports. The [verified 2 December 2026 refresh](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/runs/46971359093) retrieved 38,235 observations with no new keys or numeric/status revisions after normalization.
-- **Power BI:** [star schema, prepared CSV files, Power Query, DAX measures and dashboard layout](powerbi/README.md). The quality workflow also generates an editable three-page PBIP starter. Native rendering and refresh validation in Power BI Desktop are still required.
-- [Data operations and release procedure](docs/DATA_OPERATIONS.md) · [Successful BI build artifact](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/runs/46971201612).
+- **Power BI:** [star schema, prepared CSV files, Power Query, DAX measures and dashboard layout](powerbi/README.md). The [Desktop-saved PBIX](powerbi/Housing_Market_Intelligence_2026.pbix) contains seven report pages and two native municipal Shape Maps. All seven pages and both maps rendered in the owner's Windows Power BI Desktop on 3 December 2026. The quality workflow also generates the corresponding editable PBIP source. Explicit refresh, map interaction and reopening the saved PBIX remain separate acceptance checks.
+- [Data operations and release procedure](docs/DATA_OPERATIONS.md) · [Successful BI build artifact](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/runs/47119860394).
 
 ## Interpretation and limitations
 

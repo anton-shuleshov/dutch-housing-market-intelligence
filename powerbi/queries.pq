@@ -1,31 +1,26 @@
-// Create three separate blank queries in Power Query Advanced Editor.
+// Manual reference: create three separate queries, one per named block.
+// Matches the generated model.bim import expressions; units already scaled in the CSV export.
+
 // FactHousing
 let
-    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/anton-shuleshov/dutch-housing-market-intelligence/main/data/processed/v8_embedded_municipal_panel.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/anton-shuleshov/dutch-housing-market-intelligence/main/powerbi/data/FactHousing.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
     Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-    Names = {{"RegioS","RegionCode"},{"year","Year"},{"Koopsom (€)","SalePriceEUR"},{"Mediaan besteedbaar (k€)","IncomeEUR"},{"Huishoudens (x 1000)","Households"},{"Vergund totaal","AnnualPermits"},{"Vergund huur","RentalPermits"},{"Vergund koop","OwnerPermits"},{"Prijs/inkomen","PriceIncomeRatio"},{"Vergund per 1000 huishoudens","PermitsPer1000Households"},{"Model hypotheek (%)","MortgageBurdenPct"},{"Rentegevoeligheid 3,41–5% (pp)","RateSensitivityPP"}},
-    Selected = Table.SelectColumns(Headers, List.Transform(Names, each _{0})),
-    Renamed = Table.RenameColumns(Selected, Names),
-    Clean = Table.ReplaceValue(Renamed,"NA",null,Replacer.ReplaceValue, List.Skip(Table.ColumnNames(Renamed),2)),
-    Typed = Table.TransformColumnTypes(Clean, {{"RegionCode",type text},{"Year",Int64.Type}} & List.Transform(List.Skip(Table.ColumnNames(Clean),2), each {_,type number}),"en-US"),
-    Scaled = Table.TransformColumns(Typed, {{"IncomeEUR", each _ * 1000, type number},{"Households", each _ * 1000,type number}})
-in
-    Scaled
+    Clean = Table.ReplaceValue(Headers,"",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),
+    Typed = Table.TransformColumnTypes(Clean, {{"RegionCode",type text},{"Year",Int64.Type},{"SalePriceEUR",type number},{"IncomeEUR",type number},{"Households",type number},{"AnnualPermits",type number},{"RentalPermits",type number},{"OwnerPermits",type number},{"PriceIncomeRatio",type number},{"PermitsPer1000Households",type number},{"MortgageBurdenPct",type number},{"RateSensitivityPP",type number}},"en-US")
+in Typed
 
-// DimRegion (separate query)
+// DimRegion
 let
-    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/anton-shuleshov/dutch-housing-market-intelligence/main/data/processed/v8_embedded_municipal_panel.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
-    Headers = Table.PromoteHeaders(Source,[PromoteAllScalars=true]),
-    Regions = Table.Distinct(Table.SelectColumns(Headers,{"RegioS","Gemeente"})),
-    Names = Table.RenameColumns(Regions,{{"RegioS","RegionCode"},{"Gemeente","RegionName"}}),
-    Typed = Table.TransformColumnTypes(Names,{{"RegionCode",type text},{"RegionName",type text}}),
-    Types = Table.AddColumn(Typed,"RegionType",each if Text.StartsWith([RegionCode],"GM") then "Municipality" else if Text.StartsWith([RegionCode],"PV") then "Province" else "Country",type text)
-in
-    Types
+    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/anton-shuleshov/dutch-housing-market-intelligence/main/powerbi/data/DimRegion.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Clean = Table.ReplaceValue(Headers,"",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),
+    Typed = Table.TransformColumnTypes(Clean, {{"RegionCode",type text},{"RegionName",type text},{"RegionType",type text}},"en-US")
+in Typed
 
-// DimYear (separate query)
+// DimYear
 let
-    Years = Table.Distinct(Table.SelectColumns(FactHousing,{"Year"})),
-    Typed = Table.TransformColumnTypes(Years,{{"Year",Int64.Type}})
-in
-    Typed
+    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/anton-shuleshov/dutch-housing-market-intelligence/main/powerbi/data/DimYear.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Clean = Table.ReplaceValue(Headers,"",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),
+    Typed = Table.TransformColumnTypes(Clean, {{"Year",Int64.Type}},"en-US")
+in Typed

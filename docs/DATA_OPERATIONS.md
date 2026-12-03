@@ -19,10 +19,12 @@ python3 scripts/07_verify_raw_cbs.py
 python3 -m unittest discover -s tests -v
 python3 scripts/10_refresh_cbs.py --out refresh_candidate
 python3 scripts/11_powerbi_export.py
+python3 scripts/12_build_powerbi.py
+python3 scripts/15_validate_pbix.py
 ```
 
 Open the run in Actions, inspect its summary and download the cbs-candidate artifact. Compare revisions and source definitions; update source manifests, analytical scripts, reports and the website only after review. Do not mix updated periods with older data without labelling.
 
 ## BI model
 
-See [Power BI](../powerbi/README.md) for the normalized star schema, Power Query, DAX measures, theme, generated PBIP starter and validation instructions. The browser explorer is live interactive; the native Power BI report requires Desktop rendering and verification on Windows.
+See [Power BI](../powerbi/README.md) for the normalized star schema, Power Query, DAX measures, theme, generated PBIP source, Desktop-saved PBIX and validation instructions. The seven pages and two maps rendered in Windows; the saved PBIX still requires independent reopening and refresh acceptance. Automated checks compare the saved report structure and bindings with the generated source. The browser explorer is interactive but uses the frozen baseline.
