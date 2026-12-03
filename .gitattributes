@@ -6,3 +6,9 @@
 # Generated browser datasets; keep authored HTML, CSS and JavaScript visible.
 /assets/explorer-data.js linguist-generated=true
 /assets/map-geometry.js linguist-generated=true
+
+# Analytical queries, notebooks and BI definitions retain their actual languages.
+*.sql linguist-language=SQL linguist-detectable=true
+*.Rmd linguist-language=RMarkdown linguist-detectable=true
+*.dax linguist-language=DAX linguist-detectable=true
+*.pq linguist-language=Power-Query linguist-detectable=true
