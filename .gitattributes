@@ -1,0 +1,8 @@
+# Generated R Markdown reports, rebuilt by scripts/02_build_reports.R.
+/atlas.html linguist-generated=true
+/onderzoek.html linguist-generated=true
+/product.html linguist-generated=true
+
+# Generated browser datasets; keep authored HTML, CSS and JavaScript visible.
+/assets/explorer-data.js linguist-generated=true
+/assets/map-geometry.js linguist-generated=true
