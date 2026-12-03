@@ -97,43 +97,86 @@ def field(entity, prop, kind="Column"):
             "queryRef":entity+"."+prop,"nativeQueryRef":prop,"active":True}
 def measure(name):
     return field("FactHousing",name,"Measure")
-def visual(page, number, kind, x,y,w,h, roles):
+# Presentation layout follows the PBIR conventions from a Desktop-saved report.
+def literal(value):
+    return {"expr":{"Literal":{"Value":value}}}
+def color(value):
+    return {"solid":{"color":literal("'"+value+"'")}}
+def background(value):
+    return [{"properties":{"show":literal("true"),"color":color(value),
+                           "transparency":literal("0D")}}]
+def container(title):
+    return {"title":[{"properties":{"show":literal("true"),
+                    "text":literal("'"+title.replace("'","''")+"'"),
+                    "alignment":literal("'left'"),"fontColor":color("#183A4C"),
+                    "fontSize":literal("13D")}}],
+            "background":background("#FFFFFF"),
+            "border":[{"properties":{"show":literal("true"),"color":color("#CCDCE0"),
+                                      "radius":literal("8D")}}]}
+def visual(page, number, kind, x,y,w,h, roles, title):
     name = uid(page+str(number)).replace("-","")[:20]
     obj = {"$schema":SCHEMA+"definition/visualContainer/2.9.0/schema.json",
            "name":name,"position":{"x":x,"y":y,"width":w,"height":h,"z":number*1000,
                                     "tabOrder":number*1000},
            "visual":{"visualType":kind,"query":{"queryState":{
                role:{"projections":fields} for role,fields in roles.items()}},
-               "drillFilterOtherVisuals":True}}
+               "drillFilterOtherVisuals":True,
+               "visualContainerObjects":container(title)}}
+    if kind=="slicer":
+        obj["visual"]["objects"]={"data":[{"properties":{"mode":literal("'Dropdown'")}}]}
     save(DEFINITION/"pages"/page/"visuals"/name/"visual.json",obj)
-def page(name,label):
+def text_box(page, number, x,y,w,h, content, size, fg, bg, bold=False):
+    name=uid(page+str(number)).replace("-","")[:20]
+    style={"fontSize":str(size)+"pt","color":fg}
+    if bold:
+        style["fontWeight"]="bold"
+    save(DEFINITION/"pages"/page/"visuals"/name/"visual.json",{
+        "$schema":SCHEMA+"definition/visualContainer/2.9.0/schema.json",
+        "name":name,"position":{"x":x,"y":y,"width":w,"height":h,"z":number*1000,"tabOrder":number*1000},
+        "visual":{"visualType":"textbox","objects":{"general":[{"properties":{
+            "paragraphs":[{"textRuns":[{"value":content,"textStyle":style}],
+                           "horizontalTextAlignment":"left"}]}}]},
+            "drillFilterOtherVisuals":True,"visualContainerObjects":{"background":background(bg)}}})
+def page(name,label,headline,instructions):
     key = uid(name).replace("-","")[:20]
     save(DEFINITION/"pages"/key/"page.json", {
         "$schema":SCHEMA+"definition/page/2.1.0/schema.json","name":key,
-        "displayName":label,"displayOption":"FitToPage","height":720,"width":1280})
+        "displayName":label,"displayOption":"FitToPage","height":720,"width":1280,
+        "objects":{"background":[{"properties":{"color":color("#EEF4F5"),
+                                                  "transparency":literal("0D")}}]}})
+    text_box(key,90,20,16,1240,56,headline,23,"#FFFFFF","#17394A",True)
+    text_box(key,91,20,78,1240,40,instructions,12,"#315568","#E0ECEE")
+    text_box(key,92,20,680,1240,28,"SOURCE: CBS | 2015–2025 verified baseline • Select filters to show valid geographic and annual values.",10,"#48616C","#EEF4F5")
     return key
-def slicer(p,n,entity,prop,x,y,w,h):
-    visual(p,n,"slicer",x,y,w,h,{"Values":[field(entity,prop)]})
-overview = page("overview","Market overview")
-slicer(overview,1,"DimRegion","RegionName",20,20,360,120)
-slicer(overview,2,"DimYear","Year",400,20,300,120)
-for n,name in enumerate(["Sale Price EUR","Median Household Income EUR","Price to Income",
-                          "Permits per 1000 Households","Mortgage Burden %","Rate Sensitivity PP"],3):
+def slicer(p,n,entity,prop,x,y,w,h,title):
+    visual(p,n,"slicer",x,y,w,h,{"Values":[field(entity,prop)]},title)
+overview = page("overview","Market overview","01  |  HOUSING MARKET INTELLIGENCE",
+                "Select ONE region and ONE year • Start with Noord-Holland / 2025.")
+slicer(overview,1,"DimRegion","RegionName",20,130,610,100,"Region")
+slicer(overview,2,"DimYear","Year",650,130,610,100,"Year")
+labels=[("Sale Price EUR","Average sale price"),("Median Household Income EUR","Median annual household income"),
+        ("Price to Income","Price / income ratio"),("Permits per 1000 Households","Permits per 1,000 households"),
+        ("Mortgage Burden %","Illustrative mortgage burden"),("Rate Sensitivity PP","Rate sensitivity (percentage points)")]
+for n,(name,title) in enumerate(labels,3):
     i=n-3
-    visual(overview,n,"cardVisual",20+(i%3)*415,165+(i//3)*260,395,240,{"Data":[measure(name)]})
-trend = page("trend","Historical trends")
-slicer(trend,1,"DimRegion","RegionName",20,20,360,110)
-visual(trend,2,"lineChart",20,150,610,530,
-       {"Category":[field("DimYear","Year")],"Y":[measure("Sale Price EUR"),measure("Median Household Income EUR")]})
-visual(trend,3,"lineChart",650,150,610,530,
-       {"Category":[field("DimYear","Year")],"Y":[measure("Price to Income"),measure("National Price to Income")]})
-comparison = page("comparison","Regional comparison")
-slicer(comparison,1,"DimYear","Year",20,20,300,110)
-slicer(comparison,2,"DimRegion","RegionType",340,20,350,110)
-visual(comparison,3,"barChart",20,150,610,530,
-       {"Category":[field("DimRegion","RegionName")],"Y":[measure("Price to Income")]})
-visual(comparison,4,"barChart",650,150,610,530,
-       {"Category":[field("DimRegion","RegionName")],"Y":[measure("Permits per 1000 Households")]})
+    visual(overview,n,"cardVisual",20+(i%3)*415,245+(i//3)*210,395,195,{"Data":[measure(name)]},title)
+trend = page("trend","Historical trends","02  |  PRICE, INCOME & AFFORDABILITY",
+             "Select ONE region • National affordability benchmark remains visible independently.")
+slicer(trend,1,"DimRegion","RegionName",20,130,1240,94,"Region")
+visual(trend,2,"lineChart",20,238,610,208,
+       {"Category":[field("DimYear","Year")],"Y":[measure("Sale Price EUR")]},"Sale price over time (EUR)")
+visual(trend,4,"lineChart",20,460,610,204,
+       {"Category":[field("DimYear","Year")],"Y":[measure("Median Household Income EUR")]},"Household income over time (EUR)")
+visual(trend,3,"lineChart",650,238,610,426,
+       {"Category":[field("DimYear","Year")],"Y":[measure("Price to Income"),measure("National Price to Income")]},"Affordability ratio vs Netherlands")
+comparison = page("comparison","Regional comparison","03  |  REGIONAL HOUSING COMPARISON",
+                  "Select ONE year and Municipality • Compare housing accessibility and construction permits.")
+slicer(comparison,1,"DimYear","Year",20,130,610,100,"Year")
+slicer(comparison,2,"DimRegion","RegionType",650,130,610,100,"Geographic level")
+visual(comparison,3,"barChart",20,245,610,419,
+       {"Category":[field("DimRegion","RegionName")],"Y":[measure("Price to Income")]},"Price / income by region")
+visual(comparison,4,"barChart",650,245,610,419,
+       {"Category":[field("DimRegion","RegionName")],"Y":[measure("Permits per 1000 Households")]},"Permits per 1,000 households by region")
 save(DEFINITION/"pages"/"pages.json",{"$schema":SCHEMA+"definition/pagesMetadata/1.1.0/schema.json",
      "pageOrder":[overview,trend,comparison],"activePageName":overview})
 # Structural checks: every query projection points to a model property.
@@ -141,7 +184,7 @@ properties={t["name"]:{c["name"] for c in t["columns"]}|{m["name"] for m in t.ge
             for t in [fact,*dims]}
 for file in DEFINITION.rglob("visual.json"):
     obj=json.loads(file.read_text())
-    for role in obj["visual"]["query"]["queryState"].values():
+    for role in obj["visual"].get("query",{}).get("queryState",{}).values():
         for projection in role["projections"]:
             source=next(iter(projection["field"].values()))
             assert source["Property"] in properties[source["Expression"]["SourceRef"]["Entity"]]
@@ -151,4 +194,4 @@ for package in report_definition["resourcePackages"]:
         assert (REPORT/"StaticResources"/package["type"]/item["path"]).is_file(), item["path"]
 assert (REPORT/".platform").is_file() and (MODEL/".platform").is_file()
 assert len(measures)==10
-print("PBIP starter generated: 3 pages, 15 visuals, 10 measures; native Windows validation pending.")
+print("PBIP starter generated: 3 pages, 16 analytical visuals, 9 text elements, 10 measures; native Windows validation pending.")
