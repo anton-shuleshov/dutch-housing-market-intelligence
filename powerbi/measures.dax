@@ -22,3 +22,18 @@ Affordability Gap vs NL = [Price to Income] - [National Price to Income]
 Price Change vs 2015 % =
 VAR BasePrice = CALCULATE([Sale Price EUR], REMOVEFILTERS(DimYear), DimYear[Year] = 2015)
 RETURN DIVIDE([Sale Price EUR] - BasePrice, BasePrice)
+
+// Additional grain-safe indicators for the expanded report.
+Rental Permits = IF(HASONEVALUE(FactHousing[RegionCode]) && HASONEVALUE(FactHousing[Year]), SELECTEDVALUE(FactHousing[RentalPermits]))
+
+Owner Permits = IF(HASONEVALUE(FactHousing[RegionCode]) && HASONEVALUE(FactHousing[Year]), SELECTEDVALUE(FactHousing[OwnerPermits]))
+
+Households = IF(HASONEVALUE(FactHousing[RegionCode]) && HASONEVALUE(FactHousing[Year]), SELECTEDVALUE(FactHousing[Households]))
+
+Rental Share % = DIVIDE([Rental Permits], [Annual Permits])
+
+Mortgage Burden at 5% = IF(NOT ISBLANK([Mortgage Burden %]) && NOT ISBLANK([Rate Sensitivity PP]), [Mortgage Burden %] + DIVIDE([Rate Sensitivity PP],100))
+
+Income Change vs 2015 % =
+VAR BaseIncome = CALCULATE([Median Household Income EUR], REMOVEFILTERS(DimYear), DimYear[Year] = 2015)
+RETURN DIVIDE([Median Household Income EUR] - BaseIncome, BaseIncome)

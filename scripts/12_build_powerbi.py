@@ -57,7 +57,9 @@ formats = {"Sale Price EUR":"€#,0","Median Household Income EUR":"€#,0",
            "Price to Income":"0.0","National Price to Income":"0.0",
            "Affordability Gap vs NL":"0.0","Annual Permits":"#,0",
            "Permits per 1000 Households":"0.0","Mortgage Burden %":"0.0%",
-           "Rate Sensitivity PP":"0.0","Price Change vs 2015 %":"0.0%"}
+           "Rate Sensitivity PP":"0.0","Price Change vs 2015 %":"0.0%",
+           "Rental Permits":"#,0","Owner Permits":"#,0","Households":"#,0",
+           "Rental Share %":"0.0%","Mortgage Burden at 5%":"0.0%","Income Change vs 2015 %":"0.0%"}
 for block in blocks:
     lines = [line for line in block.splitlines() if not line.startswith("//")]
     if not lines:
@@ -66,6 +68,27 @@ for block in blocks:
     name = name.strip()
     measures.append({"name":name,"expression":expr.strip(),
                      "formatString":formats.get(name,"0.0"),"lineageTag":uid(name)})
+# Report-specific defaults: apply only when the corresponding dimension is unfiltered.
+# Preserve original measures and never aggregate incompatible geographic totals.
+strict_measures=list(measures)
+for m in strict_measures:
+    n=m["name"]
+    base="["+n+"]"
+    expression=(
+        "VAR HasRegion = ISFILTERED(DimRegion)\n"
+        "VAR HasYear = ISFILTERED(DimYear)\n"
+        "RETURN SWITCH(TRUE(), "
+        "NOT HasRegion && NOT HasYear, CALCULATE("+base+", DimRegion[RegionCode] = \"PV27\", DimYear[Year] = 2025), "
+        "NOT HasRegion, CALCULATE("+base+", DimRegion[RegionCode] = \"PV27\"), "
+        "NOT HasYear, CALCULATE("+base+", DimYear[Year] = 2025), "+base+")")
+    name="Report "+n
+    measures.append({"name":name,"expression":expression,"formatString":m["formatString"],"lineageTag":uid(name)})
+# Map measures return a value only for municipality keys in the map.
+for n in ["Price to Income","Sale Price EUR","Permits per 1000 Households","Mortgage Burden %","Annual Permits"]:
+    name="Map "+n
+    measures.append({"name":name,
+        "expression":'IF(SELECTEDVALUE(DimRegion[RegionType]) = "Municipality", [Report '+n+'])',
+        "formatString":formats.get(n,"0.0"),"lineageTag":uid(name)})
 fact["measures"] = measures
 relationships = [{"name":uid("rel"+dim), "fromTable":"FactHousing","fromColumn":key,
                   "toTable":dim,"toColumn":key,"crossFilteringBehavior":"oneDirection"}
@@ -96,7 +119,7 @@ def field(entity, prop, kind="Column"):
     return {"field":{kind:{"Expression":{"SourceRef":{"Entity":entity}},"Property":prop}},
             "queryRef":entity+"."+prop,"nativeQueryRef":prop,"active":True}
 def measure(name):
-    return field("FactHousing",name,"Measure")
+    return field("FactHousing",name if name.startswith("Map ") else "Report "+name,"Measure")
 # Presentation layout follows the PBIR conventions from a Desktop-saved report.
 def literal(value):
     return {"expr":{"Literal":{"Value":value}}}
@@ -151,7 +174,7 @@ def page(name,label,headline,instructions):
 def slicer(p,n,entity,prop,x,y,w,h,title):
     visual(p,n,"slicer",x,y,w,h,{"Values":[field(entity,prop)]},title)
 overview = page("overview","Market overview","01  |  HOUSING MARKET INTELLIGENCE",
-                "Select ONE region and ONE year • Start with Noord-Holland / 2025.")
+                "Default: Noord-Holland / 2025 • Select ONE region and ONE year to change the view.")
 slicer(overview,1,"DimRegion","RegionName",20,130,610,100,"Region")
 slicer(overview,2,"DimYear","Year",650,130,610,100,"Year")
 labels=[("Sale Price EUR","Average sale price"),("Median Household Income EUR","Median annual household income"),
@@ -161,7 +184,7 @@ for n,(name,title) in enumerate(labels,3):
     i=n-3
     visual(overview,n,"cardVisual",20+(i%3)*415,245+(i//3)*210,395,195,{"Data":[measure(name)]},title)
 trend = page("trend","Historical trends","02  |  PRICE, INCOME & AFFORDABILITY",
-             "Select ONE region • National affordability benchmark remains visible independently.")
+             "Default: Noord-Holland • Select ONE region; national benchmark remains independent.")
 slicer(trend,1,"DimRegion","RegionName",20,130,1240,94,"Region")
 visual(trend,2,"lineChart",20,238,610,208,
        {"Category":[field("DimYear","Year")],"Y":[measure("Sale Price EUR")]},"Sale price over time (EUR)")
@@ -170,15 +193,100 @@ visual(trend,4,"lineChart",20,460,610,204,
 visual(trend,3,"lineChart",650,238,610,426,
        {"Category":[field("DimYear","Year")],"Y":[measure("Price to Income"),measure("National Price to Income")]},"Affordability ratio vs Netherlands")
 comparison = page("comparison","Regional comparison","03  |  REGIONAL HOUSING COMPARISON",
-                  "Select ONE year and Municipality • Compare housing accessibility and construction permits.")
+                  "Default year: 2025 • Choose Municipality to exclude national and provincial aggregates.")
 slicer(comparison,1,"DimYear","Year",20,130,610,100,"Year")
 slicer(comparison,2,"DimRegion","RegionType",650,130,610,100,"Geographic level")
 visual(comparison,3,"barChart",20,245,610,419,
        {"Category":[field("DimRegion","RegionName")],"Y":[measure("Price to Income")]},"Price / income by region")
 visual(comparison,4,"barChart",650,245,610,419,
        {"Category":[field("DimRegion","RegionName")],"Y":[measure("Permits per 1000 Households")]},"Permits per 1,000 households by region")
+# Native custom shape maps: use the same code-based municipal geography as the website.
+# Unquantized TopoJSON supports polygon rings and multipolygons without a geocoding service.
+geometry=json.loads((ROOT/"data/raw/external/gemeenten_2025.geojson").read_text(encoding="utf-8"))
+with (ROOT/"powerbi/data/DimRegion.csv").open(encoding="utf-8") as f:
+    municipal_codes={row["RegionCode"] for row in csv.DictReader(f) if row["RegionType"]=="Municipality"}
+arcs=[]
+geometries=[]
+def ring_arc(ring, outer):
+    ring=list(ring)
+    assert len(ring)>=4 and ring[0]==ring[-1]
+    area=sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(ring,ring[1:]))
+    # D3 spherical geometry convention: clockwise exterior, counterclockwise holes.
+    if (outer and area>0) or (not outer and area<0):
+        ring.reverse()
+    idx=len(arcs)
+    arcs.append(ring)
+    return [idx]
+def polygon_arcs(poly):
+    return [ring_arc(ring,i==0) for i,ring in enumerate(poly)]
+for f in geometry["features"]:
+    code=f["properties"]["statcode"]
+    if code not in municipal_codes:
+        continue
+    g=f["geometry"]
+    assert g["type"] in ("Polygon","MultiPolygon")
+    a=polygon_arcs(g["coordinates"]) if g["type"]=="Polygon" else [polygon_arcs(p) for p in g["coordinates"]]
+    geometries.append({"type":g["type"],"arcs":a,"id":code,"properties":{"name":code}})
+assert len(geometries)==len(municipal_codes)==44
+assert {g["id"] for g in geometries}==municipal_codes
+map_file="noord_holland_municipalities_2025.json"
+save(REPORT/"StaticResources"/"RegisteredResources"/map_file,
+     {"type":"Topology","objects":{"municipalities":{"type":"GeometryCollection","geometries":geometries}},"arcs":arcs})
+report_path=DEFINITION/"report.json"
+report_meta=json.loads(report_path.read_text(encoding="utf-8"))
+report_meta["resourcePackages"].append({"name":"RegisteredResources","type":"RegisteredResources",
+    "items":[{"name":map_file,"path":map_file,"type":"ShapeMap"}]})
+save(report_path,report_meta)
+def shape_map(p,n,x,y,w,h,metric,title):
+    visual(p,n,"shapeMap",x,y,w,h,
+           {"Category":[field("DimRegion","RegionCode")],
+            "Value":[measure("Map "+metric)],
+            "Tooltips":[field("DimRegion","RegionName"),measure("Map Sale Price EUR"),measure("Map Price to Income"),measure("Map Permits per 1000 Households")]},title)
+    path=DEFINITION/"pages"/p/"visuals"/uid(p+str(n)).replace("-","")[:20]/"visual.json"
+    o=json.loads(path.read_text(encoding="utf-8"))
+    o["visual"]["objects"]={
+      "shape":[{"properties":{"datasourceType":literal("'file_upload'"),"mapUrl":literal("''"),
+          "map":{"geoJson":{"type":literal("'packaged'"),"name":literal("'"+map_file+"'"),
+                "content":{"expr":{"ResourcePackageItem":{"PackageName":"RegisteredResources","PackageType":1,"ItemName":map_file}}}}}}}],
+      "dataPoint":[{"properties":{"fillRule":{"linearGradient2":{
+          "min":{"color":literal("'minColor'")},"max":{"color":literal("'maxColor'")}}}}}]}
+    save(path,o)
+geo=page("geography","Municipal maps","04  |  SPATIAL HOUSING INTELLIGENCE",
+         "44 municipal boundaries (2025) • Default year 2025 • Click a municipality or hover for details.")
+slicer(geo,1,"DimYear","Year",20,130,360,90,"Year")
+text_box(geo,93,400,130,860,90,"Maps join by CBS region code. Historical observations use fixed 2025 boundaries; uncolored areas have no displayed metric.",12,"#315568","#E0ECEE")
+shape_map(geo,2,20,235,610,429,"Price to Income","Housing affordability | price / annual income")
+shape_map(geo,3,650,235,610,429,"Permits per 1000 Households","Construction intensity | permits per 1,000 households")
+supply=page("supply","Construction & supply","05  |  HOUSING SUPPLY & CONSTRUCTION",
+            "Default: Noord-Holland • Cards show 2025. Permits are approvals, not completed homes.")
+slicer(supply,1,"DimRegion","RegionName",20,130,610,90,"Region")
+text_box(supply,93,650,130,610,90,"Cards show 2025; charts preserve all eleven years.",12,"#315568","#E0ECEE")
+for n,(m,t) in enumerate([("Annual Permits","Annual residential permits"),("Rental Permits","Rental permits"),("Owner Permits","Owner-occupied permits"),("Rental Share %","Rental share of permits")],3):
+    visual(supply,n,"cardVisual",20+(n-3)*310,235,295,150,{"Data":[measure(m)]},t)
+visual(supply,7,"clusteredColumnChart",20,400,610,264,
+       {"Category":[field("DimYear","Year")],"Y":[measure("Rental Permits"),measure("Owner Permits")]},"Rental and owner-occupied permits")
+visual(supply,8,"lineChart",650,400,610,264,
+       {"Category":[field("DimYear","Year")],"Y":[measure("Permits per 1000 Households")]},"Construction intensity by year")
+mortgage=page("mortgage","Mortgage sensitivity","06  |  FINANCING & RATE SENSITIVITY",
+              "Illustrative financing scenario: 3.41% vs 5% • Not mortgage eligibility or personal financial advice.")
+slicer(mortgage,1,"DimRegion","RegionName",20,130,1240,90,"Region")
+for n,(m,t) in enumerate([("Mortgage Burden %","Latest modeled burden"),("Mortgage Burden at 5%","Latest burden at 5%"),("Rate Sensitivity PP","Rate sensitivity (percentage points)")],2):
+    visual(mortgage,n,"cardVisual",20+(n-2)*415,235,395,150,{"Data":[measure(m)]},t)
+visual(mortgage,5,"lineChart",20,400,610,264,
+       {"Category":[field("DimYear","Year")],"Y":[measure("Mortgage Burden %")]},"Modeled mortgage burden (baseline)")
+visual(mortgage,6,"lineChart",650,400,610,264,
+       {"Category":[field("DimYear","Year")],"Y":[measure("Rate Sensitivity PP")]},"Modeled rate sensitivity (percentage points)")
+growth=page("growth","Growth & benchmarks","07  |  LONG-TERM GROWTH & BENCHMARKS",
+            "Compare change since 2015; default region Noord-Holland and latest observation in cards.")
+slicer(growth,1,"DimRegion","RegionName",20,130,1240,90,"Region")
+for n,(m,t) in enumerate([("Price Change vs 2015 %","Sale-price change since 2015"),("Income Change vs 2015 %","Income change since 2015"),("Affordability Gap vs NL","Price / income gap vs Netherlands")],2):
+    visual(growth,n,"cardVisual",20+(n-2)*415,235,395,150,{"Data":[measure(m)]},t)
+visual(growth,5,"lineChart",20,400,610,264,
+       {"Category":[field("DimYear","Year")],"Y":[measure("Price Change vs 2015 %"),measure("Income Change vs 2015 %")]},"Price and income change since 2015")
+visual(growth,6,"lineChart",650,400,610,264,
+       {"Category":[field("DimYear","Year")],"Y":[measure("Affordability Gap vs NL")]},"Affordability gap versus national benchmark")
 save(DEFINITION/"pages"/"pages.json",{"$schema":SCHEMA+"definition/pagesMetadata/1.1.0/schema.json",
-     "pageOrder":[overview,trend,comparison],"activePageName":overview})
+     "pageOrder":[overview,trend,comparison,geo,supply,mortgage,growth],"activePageName":overview})
 # Structural checks: every query projection points to a model property.
 properties={t["name"]:{c["name"] for c in t["columns"]}|{m["name"] for m in t.get("measures",[])}
             for t in [fact,*dims]}
@@ -193,5 +301,7 @@ for package in report_definition["resourcePackages"]:
     for item in package["items"]:
         assert (REPORT/"StaticResources"/package["type"]/item["path"]).is_file(), item["path"]
 assert (REPORT/".platform").is_file() and (MODEL/".platform").is_file()
-assert len(measures)==10
-print("PBIP starter generated: 3 pages, 16 analytical visuals, 9 text elements, 10 measures; native Windows validation pending.")
+assert len(strict_measures)==16 and len(measures)==37
+assert len(list((DEFINITION/"pages").glob("*/page.json")))==7
+assert len([p for p in DEFINITION.rglob("visual.json") if json.loads(p.read_text())["visual"]["visualType"]=="shapeMap"])==2
+print(f"PBIP generated: 7 pages, {len(list(DEFINITION.rglob('visual.json')))} visual containers, 37 measures, 2 shape maps / 44 municipalities; Desktop validation pending.")
