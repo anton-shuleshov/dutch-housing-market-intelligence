@@ -89,6 +89,10 @@ python3 scripts/09_build_explorer.py
 python3 scripts/13_validate_site.py
 ```
 
+## Spatial analytics
+
+[Interactive municipal map](https://anton-shuleshov.github.io/dutch-housing-market-intelligence/map.html) — 44 CBS municipal geometries, five indicators, 2015–2025 year selection, municipality rankings and national/provincial benchmarks. All historical values use 2025 geography; missing observations are distinguished from zero. Regenerate geometry with `python scripts/14_build_map_geometry.py` after updating the included boundary file.
+
 ## Data operations and Power BI
 
 [![R report reproducibility](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/workflows/r-report-build.yml/badge.svg)](https://github.com/anton-shuleshov/dutch-housing-market-intelligence/actions/workflows/r-report-build.yml)

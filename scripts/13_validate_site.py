@@ -8,7 +8,7 @@ import csv
 import math
 
 ROOT = Path(__file__).resolve().parents[1]
-for name in ["index.html","explorer.html","atlas.html","product.html","onderzoek.html"]:
+for name in ["index.html","explorer.html","atlas.html","product.html","onderzoek.html","map.html"]:
     file = ROOT / name
     soup = BeautifulSoup(file.read_text(encoding="utf-8"), "html.parser")
     assert soup.find("title"), f"{name}: no title"
@@ -46,3 +46,12 @@ for row in rows:
         else:
             assert math.isclose(row[field],float(v),rel_tol=1e-10,abs_tol=1e-10)
 print("Explorer: 506 records and 2,530 indicator values match the frozen panel.")
+
+geometry = json.loads((ROOT / "assets/map-geometry.js").read_text().strip().removeprefix("window.HOUSING_GEOMETRY = ").removesuffix(";"))
+original = json.loads((ROOT / "data/raw/external/gemeenten_2025.geojson").read_text())
+original_by_code = {f["properties"]["statcode"]: f["geometry"] for f in original["features"]}
+municipal_codes = {r["code"] for r in rows if r["code"].startswith("GM")}
+assert len(geometry) == len(municipal_codes) == 44
+assert {f["properties"]["code"] for f in geometry} == municipal_codes
+assert all(f["geometry"] == original_by_code[f["properties"]["code"]] for f in geometry)
+print("Map: 44 geometries reconciled with source and CBS data.")
